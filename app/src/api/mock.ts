@@ -61,7 +61,7 @@ let status: Status = {
   error: null,
   isAdmin: true,
   zapretVersion: "1.9.7",
-  appVersion: "0.1.0",
+  appVersion: "1.0.0",
   rootDir: "C:\\Zapret",
 };
 const logs: LogLine[] = [];

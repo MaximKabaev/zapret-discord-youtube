@@ -1,240 +1,209 @@
 <div align="center">
 
-# <img src="https://cdn-icons-png.flaticon.com/128/5968/5968756.png" height=28 /> <a href="https://github.com/Flowseal/">Flowseal</a><a href="https://github.com/Flowseal/zapret-discord-youtube">/zapret-discord-youtube</a> <img src="https://cdn-icons-png.flaticon.com/128/1384/1384060.png" height=28 />
+<img src="app/src-tauri/icons/128x128.png" width="96" alt="Zapret" />
 
-**NEW**: Ускорение Telegram Desktop - https://github.com/Flowseal/tg-ws-proxy  
-Альтернатива https://github.com/bol-van/zapret-win-bundle  
-Также вы можете материально поддержать оригинального разработчика zapret2 [тут](https://github.com/bol-van/zapret2#%D0%BF%D0%BE%D0%B4%D0%B4%D0%B5%D1%80%D0%B6%D0%B0%D1%82%D1%8C-%D1%80%D0%B0%D0%B7%D1%80%D0%B0%D0%B1%D0%BE%D1%82%D1%87%D0%B8%D0%BA%D0%B0-donations)
+# Zapret App
+
+**A desktop app for [zapret-discord-youtube](https://github.com/Flowseal/zapret-discord-youtube): one button instead of `service.bat` menus**
+<br/>
+**Десктопное приложение для [zapret-discord-youtube](https://github.com/Flowseal/zapret-discord-youtube): одна кнопка вместо меню `service.bat`**
+
+[![Download](https://img.shields.io/github/v/release/MaximKabaev/zapret-discord-youtube?label=Download&style=for-the-badge&color=5ee6c4&logo=windows)](https://github.com/MaximKabaev/zapret-discord-youtube/releases/latest)
+&nbsp;
+![Windows 10/11](https://img.shields.io/badge/Windows-10%20%2F%2011%20x64-2b2f36?style=for-the-badge)
+&nbsp;
+![zapret2](https://img.shields.io/badge/engine-zapret2%202.0.0-2b2f36?style=for-the-badge)
+
+[English](#english) · [Русский](#русский)
+
+<img src="docs/screenshots/en-home.png" width="820" alt="Zapret App: home screen" />
+
 </div>
 
-> [!CAUTION]
->
-> ### ФЕЙКИ
-> Я не веду никакие другие страницы/группы в телеграм/ютуб каналы  
-> Если вы наткнулись на что-то вне этой страницы гитхаба, что распространяется от моего лица - **ФЕЙК**.
+---
 
-> [!IMPORTANT]
-> Все исполняемые и системные файлы в папке [`bin`](./bin) и скрипты [`lua`](./lua) взяты из [zapret-win-bundle/zapret-winws](https://github.com/bol-van/zapret-win-bundle/tree/master/zapret-winws) и [zapret2/releases](https://github.com/bol-van/zapret2/releases). Вы можете это проверить с помощью хэшей/контрольных сумм.
->
-> #### Проверяйте, что запускаете, используя сборки из интернета, и не используйте Яндекс Поиск! Он часто предлагает вредоносы по первым ссылкам, а настоящий репозиторий скрыт.  
+## English
 
-> [!WARNING]
->
-> ### АНТИВИРУСЫ
-> WinDivert может вызвать реакцию антивируса.  
-> WinDivert - это инструмент для перехвата и фильтрации трафика, необходимый для работы zapret.
-> Он может использоваться как хорошими, так и плохими программами, но сам по себе не является вирусом.
->
-> **Выдержка из [`readme.md`](https://github.com/bol-van/zapret-win-bundle/blob/master/readme.md#%D0%B0%D0%BD%D1%82%D0%B8%D0%B2%D0%B8%D1%80%D1%83%D1%81%D1%8B) репозитория [bol-van/zapret-win-bundle](https://github.com/bol-van/zapret-win-bundle)*
->
-> Некоторые антивирусы склонны относить файлы WinDivert к классам повышенного риска или хакерским инструментам. Происходит удаление файла и помещение его в карантин. При этом детект обязательно имеет название `WinDivert` или `Not-a-virus:RiskTool.Multi.WinDivert`
->
-> Добавьте папку с запретом в исключения антивируса, либо отключите детектирование PUA (потенциально нежелательных приложений). Например, в касперском есть галочка "Обнаруживать легальные приложения, которые злоумышленники часто используют для нанесения вреда". При аккуратной и правильной настройке исключений - рекомендуется настроить исключение, но если вы не до конца понимаете что делаете - рекомендуется отключить детект PUA.
+Zapret App is a native Windows app built on top of Flowseal's zapret-discord-youtube (zapret2 / winws2 by [bol-van](https://github.com/bol-van/zapret2)). It does everything `service.bat` does, but with a modern UI: you pick a strategy once, and turning the bypass on or off is a single click.
 
-## ⚙️Использование
+The original `.bat` files are still included and work as before. The app and `service.bat` use the same Windows service, so you can switch between them.
 
-1. Включите Безопасный DNS (Secure DNS)
-    * В Chrome - "Использовать безопасный DNS", и выбрать поставщика услуг DNS (выбрать вариант, отличный от варианта "Поставщик по умолчанию")
-    * В Firefox - "DNS через HTTPS", выбрать режим "Персональный", затем "Выбрать провайдера/поставщика" и вписать URL поставщика вручную. Например, можно использовать `https://dns.google/dns-query` (т.к. поставщик Cloudflare может быть заблокирован)
-    * В Windows 11 поддерживается включение Secure DNS прямо в настройках ОС - [инструкция тут](https://remontka.pro/dns-over-https-windows-11/). Рекомендуется, если вы пользуетесь Windows 11
-    * Если у вас роутер Keenetic, включите в настройках роутера опцию "Транзит запросов". Отключение этой опции может привести к проблемам при настройке и использовании Secure DNS на компьютере
+### Download and run
 
-2. Скачайте архив (zip/rar) со [страницы последнего релиза](https://github.com/Flowseal/zapret-discord-youtube/releases/latest)
+1. Download **`Zapret-App-x.y.z.zip`** from the [latest release](https://github.com/MaximKabaev/zapret-discord-youtube/releases/latest). It has everything: the app, winws2, WinDivert, lists and strategies.
+2. Unpack it to a folder **without Cyrillic or special characters** in the path, e.g. `C:\Zapret`.
+3. Run **`zapret.exe`** and accept the administrator prompt.
+4. Press the big power button. Done: the bypass runs as a Windows service and starts with Windows.
 
-3. Зайдите в свойства скачанного архива и поставьте галочку "Разблокировать". Если вы используете архиватор 7-Zip или PeaZip, этот шаг можно пропустить
+To turn it off, press the button again. That removes the service and WinDivert, the same as *Remove Services*.
 
-4. Распакуйте содержимое архива по пути, который не содержит кириллицу/спец. символы
+> [!NOTE]
+> The exe isn't code-signed, so Windows SmartScreen may say "Windows protected your PC". Click **More info → Run anyway**.
+> Antivirus software may flag `WinDivert` as a "RiskTool". It isn't a virus; it's the traffic-filtering driver zapret needs. If needed, add the folder to your antivirus exclusions. See the [upstream notes](docs/README.upstream.md).
 
-5. Запустите нужный файл
-    * Узнать рабочую стратегию: **`service.bat`** -> `Run Tests` -> `Standard tests` -> `All configs`
-    * Поставить на автозапуск: **`service.bat`** -> `Install Service` -> *Выбираете подходящую стратегию*
+### Features
 
-## ℹ️Краткие описания файлов
+| | |
+|---|---|
+| **One-click on/off** | Installs or removes the `zapret` service with your saved strategy. No menus, no numbers. |
+| **Strategy finder** | Tests every strategy against Discord, YouTube, Google, Cloudflare and more, then **recommends** the best one. You see plain results ("Works", "Partly works") instead of raw pings. |
+| **Saved strategy** | The strategy is a setting: choose it once and it's used every time. Changing it asks to apply, and the service is reinstalled for you. |
+| **App and game presets** | One toggle each for YouTube, Discord, Cloudflare, GitHub, Tailscale, T3 Code + Connect, Counter-Strike 2, PUBG, Fortnite and WARDOGS. Presets turn on the Game Filter / IPSet settings a game needs and undo them when you turn the preset off. |
+| **Add any site easily** | Paste links, domains or IPs; the app cleans them up and tells you if something is already covered. You can also use **Learn from app**: start a program and the app records the addresses it connects to. |
+| **All `service.bat` settings** | Game Filter (TCP / UDP / both, custom ports), IPSet mode (none / loaded / any), YouTube WS, fake-packet replacement, auto-update check. |
+| **Tools** | Diagnostics with one-click fixes (BFE, TCP timestamps, stale WinDivert, conflicting services such as GoodbyeDPI), Discord cache cleanup, IPSet and hosts updates, live logs. |
+| **Comfortable** | Tray icon, minimize to tray, launch at login, light / dark theme, English and Russian. |
 
-- [**`general.bat ...`**](./general.bat) - запуск стратегии вручную
+<div align="center">
+<img src="docs/screenshots/en-strategy.png" width="49%" alt="Strategy recommendations" />
+<img src="docs/screenshots/en-apps.png" width="49%" alt="Apps and sites presets" />
+<img src="docs/screenshots/en-add.png" width="49%" alt="Add addresses" />
+<img src="docs/screenshots/en-settings.png" width="49%" alt="Settings" />
+</div>
 
-  Запуск вручную можно использовать для проверки работоспособности стратегий. Работоспособность той или иной стратегии зависит от многих факторов. **Пробуйте разные стратегии (ALT, FAKE и другие), пока не найдёте рабочее для вас решение**
+### Game tips
 
-- [**`service.bat`**](./service.bat) - установка в автозапуск и другие функции:
-  - <ins>**`Install Service`** - установка любой стратегии в автозапуск (services.msc)</ins>
-  - **`Remove Services`** - удаление стратегии и WinDivert из служб
-  - **`Check Status`** - проверка статуса обхода и служб (стратегии на автозапуске и WinDivert)
-  - **`Game Filter`** - переключение режима обхода для игр (и других сервисов, использующих UDP и TCP на портах выше 1023).  
-  **После переключения требуется перезапуск стратегии.**  
-  В скобках указан текущий статус (включено/выключено).
-  - **`YouTube WS`** - дополнительный профиль для загрузки видео Youtube. После смены режима перезапустите батник или переустановите службу.
-  - **`IPSet Filter`** - переключение режима обхода сервисов из `ipset-all.txt`.  
-  Полезно при тестировании, если не работает ресурс, который без zapret работает  
-  В скобках указан текущий статус:
-    - `none` - никакие айпи не попадают под проверку
-    - `loaded` - айпи проверяется на вхождение в список
-    - `any` - любой айпи попадает под фильтр  
-  - **`Auto-Update Check`** - Вкл/Выкл автоматическую проверку на обновления
-  - **`Replace active fakes`** - Заменить указанный используемый фейк на другой из папки `bin`
-  - **`Update IPSet List`** - обновление списка `ipset-all.txt` актуальным из репозитория
-  - **`Update Hosts File`** - обновление файла hosts <ins>**для починки веб версии телеграма и подключения к голосовому чату Discord**</ins>
-  - **`Check for Updates`** - проверка на обновления
-  - **`Run Diagnostics`** - диагностика на распространённые причины, по которым zapret может не работать.  
-  В конце можно очистить кэш <img src="https://cdn-icons-png.flaticon.com/128/5968/5968756.png" height=11 /> `Discord`, что может помочь, если он неожиданно перестал работать
-  - **`Run Tests`** - запуск утилиты для проверки стратегий на работоспособность:
-    - `Standard tests` - проверка сайтов из `utils/targets.txt`
-    - `DPI checkers` - проверка DPI на различных провайдерах (Cloudflare, Amazon и др.)
+- **WARDOGS, Fortnite, PUBG**: the presets remove Epic domains from the exclude list and send game UDP through zapret for any server. If a game kicks you to the menu, try another recommended strategy (the WARDOGS community uses ALT 11; FAKE TLS AUTO also works for some).
+- **Counter-Strike 2**: the preset downloads Valve's current relay IPs automatically.
+- Anti-cheat complaining about WinDivert? Turn the bypass off while playing that game.
 
+### FAQ
 
-## ☑️Распространенные вопросы и проблемы
+<details>
+<summary><b>Does it replace <code>service.bat</code>?</b></summary>
 
-### После запуска скрипта `general*` ничего не происходит
+It does everything `service.bat` does. `service.bat` and the `general*.bat` files are still in the folder, and they work with the same service and lists as the app.
+</details>
 
-- После запуска стратегии (отдельным bat файлом, не через service), должен открыться winws2.exe (обход), который можно увидеть в панели задач.  
-Если этого не произошло, то см. [#522](https://github.com/Flowseal/zapret-discord-youtube/issues/522)
+<details>
+<summary><b>I already use zapret-discord-youtube. How do I switch?</b></summary>
 
-### Ни одна стратегия не подходит
-- Запустите командную строку от имени администратора
-- Последовательно введите команды в консоль:
+Unpack the release into a new folder and run `zapret.exe`. If a `zapret` service from the old folder is installed, the app takes over its strategy and offers to **Apply**, which reinstalls the service from the new folder. You can delete the old folder afterwards.
+</details>
 
-    `netsh winsock reset`
-  
-    `netsh int ip reset all`
-  
-    `netsh winhttp reset proxy`
-  
-    `ipconfig /flushdns`
-  
-- Перезагрузите компьютер
+<details>
+<summary><b>Nothing works / a site still doesn't open</b></summary>
 
-### Не работает телеграм (веб версия)
-Запустите **`service.bat`**, выберите пункт **`Update hosts file`**. После чего, если ваш hosts будет неактуальным, то Вам будет предложено обновить его самостоятельно:  
-  - Скопируйте весь текст из открывшегося блокнота
-  - Откройте файл `hosts` в появившейся папке с помощью текстового редактора, открытого от имени администратора
-  - Добавьте в конец файла `hosts` то, что скопировали (или замените, если до этого Вы уже добавляли подобное)
-  - Сохраните и перепроверьте подключение. Если не работает - убедитесь, что файл `hosts` действительно сохранился.
+Open **Strategy → Run tests** and use the recommended strategy. Then check **Diagnostics**. Also enable Secure DNS (DoH) in your browser or Windows, as the [upstream guide](docs/README.upstream.md) explains.
+</details>
 
-#### Работа не гарантирована. Если не помогло - используйте [Desktop версию](https://github.com/telegramdesktop/tdesktop/releases) с [локальным прокси](https://github.com/Flowseal/tg-ws-proxy) или любыми публичными.
+<details>
+<summary><b>Where are my settings stored?</b></summary>
 
-### Обход не работает / перестал работать
+In the app folder: `utils/zapret-app.json` plus the same `utils/*.enabled` and `lists/*-user.txt` files `service.bat` uses. The app is fully portable.
+</details>
 
-> [!IMPORTANT]
-> **Стратегии со временем могут переставать работать.**
-> Определенная стратегия может работать какое-то время, но со временем она может переставать работать из-за обнаружения.
-> В репозитории представлены множество различных стратегий для обхода. Если ни одна из них вам не помогает, то вам необходимо создать новую, взяв за основу одну из представленных здесь и изменив её параметры.
-> Информацию про параметры стратегий вы можете найти [тут](https://github.com/bol-van/zapret2/blob/master/docs/manual.md#%D0%BF%D0%BE%D0%BB%D0%BD%D1%8B%D0%B9-%D1%81%D0%BF%D0%B8%D1%81%D0%BE%D0%BA-%D0%BE%D0%BF%D1%86%D0%B8%D0%B9).
+### Building from source
 
-- Проверьте, чтобы не было ошибок в `service.bat` -> `Run Diagnostics`
+Needs Windows, [Rust](https://rustup.rs), [Node.js](https://nodejs.org) LTS and Visual Studio Build Tools (C++).
 
-- Убедитесь, что адрес ресурса записан в списках доменов или IP
-
-- Проверьте другие стратегии (**`ALT`**/**`FAKE`** и другие)
-
-- Попробуйте [полностью переустановить Zapret](#как-переустановитьобновить-полностью).
-
-- Если остались файлы или службы от старой установки, см. [раздел "Глобальная очистка" в #8673](https://github.com/Flowseal/zapret-discord-youtube/discussions/8673#user-content-cleanup).
-
-### Как переустановить/обновить полностью?
-- Сохраните ресурсы/данные, которые вы сами добавляли
-- Перезапустите устройство
-- `service.bat` -> `Remove Services`
-- `service.bat` -> `Run Diagnostics` (если есть ошибки - устраните их) -> в конце Y
-- Удалите папку с запретом
-- Скачайте последнюю версию [со страницы релизов](https://github.com/Flowseal/zapret-discord-youtube/releases) (`zapret-discord-youtube-...`)
-- Нажмите пкм по архиву -> свойства. Если снизу справа есть галочка разблокировать, то нажмите на неё -> применить -> ОК
-- Распакуйте в новую папку в корне диска (без спец. символов и пробелов)
-- Далее пробуйте запускать различные `general` скрипты (стратегии). Проверьте доступность интернет ресурсов - если не работают, то закрывайте программу (в панели задач иконка замочка) и пробуйте другую стратегию
-- Как найдёте рабочую стратегию, можете поставить её на автозапуск: `service.bat` -> `Install Service` -> выбираете нужную
-
-### Не работает игра/приложение с включённым запретом
-
-- Проверьте, что в service.bat `Game Filter` **`disabled`**, а `IPSet Filter` **`none`**. Иначе это может затронуть доступность ресурсов, которых вы не ожидали.
-
-### Античит ругается на WinDivert
-
-- Прочитайте инструкцию тут - https://github.com/bol-van/zapret-win-bundle/tree/master/windivert-hide
-
-### Требуется цифровая подпись драйвера WinDivert (Windows 7)
-
-- Замените файлы `WinDivert.dll` и `WinDivert64.sys` в папке [`bin`](./bin) на одноименные из [zapret-win-bundle/win7](https://github.com/bol-van/zapret-win-bundle/tree/master/win7)
-
-### При удалении с помощью [**`service.bat`**](./service.bat), WinDivert остается в службах
-
-1. Узнайте название службы с помощью команды, в командной строке Windows (Win+R, `cmd`):
-
-```cmd
-driverquery | find "Divert"
+```powershell
+cd app
+npm ci
+npx tauri build --no-bundle   # -> app/src-tauri/target/release/zapret.exe
 ```
 
-2. Остановите и удалите службу командами:
+Copy `zapret.exe` to the repository root, next to `service.bat`. The core logic (`app/core`) is plain Rust with tests that parse the real `general*.bat` files: `cd app/core && cargo test`.
 
-```cmd
-sc stop название_из_первого_шага
+Stack: [Tauri 2](https://tauri.app), React 19 + TypeScript, Rust.
 
-sc delete название_из_первого_шага
+---
+
+## Русский
+
+Zapret App — нативное приложение для Windows поверх zapret-discord-youtube от Flowseal (zapret2 / winws2 от [bol-van](https://github.com/bol-van/zapret2)). Оно умеет всё то же, что `service.bat`, но в современном интерфейсе: стратегия выбирается один раз, а обход включается и выключается одной кнопкой.
+
+Оригинальные `.bat`-файлы остались в комплекте и работают как раньше. Приложение и `service.bat` используют одну и ту же службу Windows, поэтому их можно чередовать.
+
+<div align="center">
+<img src="docs/screenshots/ru-home.png" width="820" alt="Zapret App: главный экран" />
+</div>
+
+### Скачать и запустить
+
+1. Скачайте **`Zapret-App-x.y.z.zip`** со [страницы последнего релиза](https://github.com/MaximKabaev/zapret-discord-youtube/releases/latest). В архиве всё нужное: приложение, winws2, WinDivert, списки и стратегии.
+2. Распакуйте в папку, в пути которой **нет кириллицы и спецсимволов**, например `C:\Zapret`.
+3. Запустите **`zapret.exe`** и подтвердите запрос прав администратора.
+4. Нажмите большую кнопку питания. Готово: обход работает как служба Windows и запускается вместе с системой.
+
+Чтобы выключить, нажмите кнопку ещё раз. Служба и WinDivert удалятся, как при *Remove Services*.
+
+> [!NOTE]
+> У exe нет цифровой подписи, поэтому SmartScreen может показать «Система Windows защитила ваш компьютер». Нажмите **Подробнее → Выполнить в любом случае**.
+> Антивирус может ругаться на `WinDivert` («RiskTool»). Это не вирус, а драйвер фильтрации трафика, без которого zapret не работает. При необходимости добавьте папку в исключения. Подробнее в [оригинальной инструкции](docs/README.upstream.md).
+
+### Возможности
+
+| | |
+|---|---|
+| **Вкл/выкл в один клик** | Устанавливает или удаляет службу `zapret` с сохранённой стратегией. Без меню и номеров. |
+| **Подбор стратегии** | Проверяет все стратегии на Discord, YouTube, Google, Cloudflare и др. и **рекомендует** лучшую. Вместо пингов понятные результаты: «Работает», «Частично». |
+| **Стратегия как настройка** | Выбираете один раз, и она используется всегда. При смене приложение предложит применить изменения и само переустановит службу. |
+| **Пресеты приложений и игр** | По одному переключателю для YouTube, Discord, Cloudflare, GitHub, Tailscale, T3 Code + Connect, Counter-Strike 2, PUBG, Fortnite и WARDOGS. Пресет сам включает нужные игре Game Filter / IPSet и откатывает их при выключении. |
+| **Простое добавление сайтов** | Вставьте ссылки, домены или IP: приложение очистит их и подскажет, что уже покрыто. Или **«Из приложения»**: запустите программу, и Zapret запишет адреса, к которым она подключается. |
+| **Все настройки `service.bat`** | Game Filter (TCP / UDP / оба, свои порты), режим IPSet (none / loaded / any), YouTube WS, замена фейков, автопроверка обновлений. |
+| **Инструменты** | Диагностика с исправлением в один клик (BFE, TCP timestamps, зависший WinDivert, конфликтующие службы вроде GoodbyeDPI), очистка кэша Discord, обновление IPSet и hosts, журнал. |
+| **Удобство** | Иконка в трее, сворачивание в трей, автозапуск, светлая и тёмная темы, русский и английский. |
+
+<div align="center">
+<img src="docs/screenshots/ru-strategy.png" width="49%" alt="Рекомендации стратегий" />
+<img src="docs/screenshots/ru-apps.png" width="49%" alt="Приложения и сайты" />
+<img src="docs/screenshots/ru-add.png" width="49%" alt="Добавление адресов" />
+<img src="docs/screenshots/ru-settings.png" width="49%" alt="Настройки" />
+</div>
+
+### Советы для игр
+
+- **WARDOGS, Fortnite, PUBG**: пресеты убирают домены Epic из исключений и пускают игровой UDP через zapret для любых серверов. Если игра выкидывает в меню, попробуйте другую рекомендованную стратегию (сообщество WARDOGS использует ALT 11; некоторым помогает FAKE TLS AUTO).
+- **Counter-Strike 2**: пресет сам скачивает актуальные IP ретрансляторов Valve.
+- Античит ругается на WinDivert? Выключайте обход на время игры.
+
+### Вопросы
+
+<details>
+<summary><b>Это замена <code>service.bat</code>?</b></summary>
+
+Приложение умеет всё, что `service.bat`. `service.bat` и `general*.bat` по-прежнему лежат в папке и работают с той же службой и списками.
+</details>
+
+<details>
+<summary><b>Я уже пользуюсь zapret-discord-youtube. Как перейти?</b></summary>
+
+Распакуйте релиз в новую папку и запустите `zapret.exe`. Если установлена служба `zapret` из старой папки, приложение подхватит её стратегию и предложит **Применить**, чтобы переустановить службу из новой папки. Старую папку после этого можно удалить.
+</details>
+
+<details>
+<summary><b>Ничего не работает / сайт всё равно не открывается</b></summary>
+
+Откройте **Стратегия → Запустить проверку** и выберите рекомендованную стратегию. Затем загляните в **Диагностику**. Также включите безопасный DNS (DoH) в браузере или Windows, как описано в [оригинальной инструкции](docs/README.upstream.md).
+</details>
+
+<details>
+<summary><b>Где хранятся настройки?</b></summary>
+
+В папке приложения: `utils/zapret-app.json` и те же `utils/*.enabled` и `lists/*-user.txt`, что использует `service.bat`. Приложение полностью портативное.
+</details>
+
+### Сборка из исходников
+
+Нужны Windows, [Rust](https://rustup.rs), [Node.js](https://nodejs.org) LTS и Visual Studio Build Tools (C++).
+
+```powershell
+cd app
+npm ci
+npx tauri build --no-bundle   # -> app/src-tauri/target/release/zapret.exe
 ```
 
-### Не работает <img src="https://cdn-icons-png.flaticon.com/128/1384/1384060.png" height=18 /> YouTube
+Положите `zapret.exe` в корень репозитория, рядом с `service.bat`. Логика ядра (`app/core`) — обычный Rust с тестами на реальных `general*.bat`: `cd app/core && cargo test`.
 
-- Убедитесь что вы настроили [Secure DNS](#%EF%B8%8Fиспользование). Без этого сайт ютуба может писать "нет интернета", или вовсе не будет работать
-- Вместо видео отображается надпись "Этот контент недоступен. Повторите попытку позже" - отключите блокировщик рекламы
-- Сайт открывается, но загрузка видео сильно тормозит, либо видео не грузится совсем - работа российских серверов ютуба нарушена, прочтите [этот комментарий](https://github.com/Flowseal/zapret-discord-youtube/discussions/251#discussioncomment-19621478)
-- Вы заблокировали у себя российские серверы YouTube, но это не помогло - измените стратегию обхода, проверьте что запрет запущен
-- См. также [#251](https://github.com/Flowseal/zapret-discord-youtube/discussions/251)
+---
 
-### Не работает <img src="https://cdn-icons-png.flaticon.com/128/5968/5968756.png" height=18 /> Discord
+## Credits / Благодарности
 
-- Убедитесь что вы настроили [Secure DNS](#%EF%B8%8Fиспользование)
-- Желательно сначала узнать, на какой стратегии открывается сайт YouTube. Запустите эту стратегию.
-- Запустите `service.bat` -> `Run Diagnostics` и выполните там очистку кэша Discord.
-- Проверьте приложение Discord. Помогла ли очистка кэша?
-- Проверьте Discord в браузере: https://discord.com/app. В браузере работает? Если работает, то можете пользоваться в нём.
-- Если Discord и в браузере не работает, то пробуйте ещё раз все стратегии. Бывает такое, что на одной стратегии YouTube работает, а Discord нет.
-- См. также [#252](https://github.com/Flowseal/zapret-discord-youtube/discussions/252)
+- [**Flowseal/zapret-discord-youtube**](https://github.com/Flowseal/zapret-discord-youtube): strategies, lists and `service.bat` that this app is built on. The original guide is in [docs/README.upstream.md](docs/README.upstream.md). / Стратегии, списки и `service.bat`, на которых построено приложение.
+- [**bol-van/zapret2**](https://github.com/bol-van/zapret2): the DPI-bypass engine (winws2) and Lua scripts. Please consider [supporting the author](https://github.com/bol-van/zapret2#%D0%BF%D0%BE%D0%B4%D0%B4%D0%B5%D1%80%D0%B6%D0%B0%D1%82%D1%8C-%D1%80%D0%B0%D0%B7%D1%80%D0%B0%D0%B1%D0%BE%D1%82%D1%87%D0%B8%D0%BA%D0%B0-donations). / Движок обхода DPI. Поддержите автора.
+- [**WinDivert**](https://github.com/basil00/WinDivert): packet capture driver. / Драйвер перехвата пакетов.
 
-### Не работает <img src="https://cdn-icons-png.flaticon.com/128/5968/5968804.png" height=18 /> Telegram
+Files in [`bin`](bin) and [`lua`](lua) are unchanged from upstream; you can verify them by hash. / Файлы в `bin` и `lua` не изменены, это можно проверить по хэшам.
 
-- Используйте программу [tg-ws-proxy](https://github.com/Flowseal/tg-ws-proxy)
-- Или используйте бесплатные MTProto прокси из интернета
-
-### Не работает <img src="https://cdn-icons-png.flaticon.com/128/174/174872.png" height=18 /> Spotify
-
-- С помощью zapret нельзя починить Spotify, он сам заблокировал российских пользователей. В Discussions можно найти другие способы починки Spotify, но к zapret они не имеют никакого отношения, и помощь по ним в issues не предоставляется.
-
-### Не работают игры
-
-Есть много разных игр. Исследовать и чинить каждую из них нет возможности.
-
-Наиболее универсальный рецепт такой:
-- через `service.bat` обновите ipset и включите `Game Filter`
-- если это не поможет, то попробуйте также включить настройку `ipset any`
-
-Но помните, что при включении `ipset any` появятся проблемы с открытием многих сайтов. Чтобы этого избежать, не используйте `ipset any` на постоянной основе. Вместо этого нужно выяснить все IP-адреса и домены, которые используются игрой, и добавить их в `ipset-all.txt` и в `list-general-user.txt` соответственно.
-
-Игра работает, но большой пинг? Выясните всё то же самое, но вместо этого добавьте IP-адреса в `ipset-exclude-user.txt`, а домены в `list-exclude-user.txt`
-
-Если и это не помогло, создайте ветку обсуждений в разделе [Discussions](https://github.com/Flowseal/zapret-discord-youtube/discussions) (не в issues) и ждите помощи от других игроков.
-
-### Не нашли своей проблемы
-
-- Создайте её [тут](https://github.com/Flowseal/zapret-discord-youtube/issues)
-
-## 🗒️Добавление адресов прочих ресурсов
-
-Список адресов для обхода можно расширить, добавляя их в:
-- **`list-general-user.txt`** для доменов (поддомены автоматически учитываются)
-- **`list-exclude-user.txt`** для исключения доменов (например, если айпи сети указан в `ipset-all.txt`, но конкретный домен из этой сети не надо фильтровать)
-- **`ipset-all.txt`** для IP и подсетей
-- **`ipset-exclude-user.txt`** для исключения IP и подсетей
-  - Файлы **`*-user.txt`** автоматически создадутся при первом запуске `zapret` или `service.bat`
-
-## ⭐Поддержка проекта
-
-Вы можете поддержать проект, поставив :star: этому репозиторию (сверху справа этой страницы)
-
-Также вы можете материально поддержать оригинального разработчика zapret2 [тут](https://github.com/bol-van/zapret2#%D0%BF%D0%BE%D0%B4%D0%B4%D0%B5%D1%80%D0%B6%D0%B0%D1%82%D1%8C-%D1%80%D0%B0%D0%B7%D1%80%D0%B0%D0%B1%D0%BE%D1%82%D1%87%D0%B8%D0%BA%D0%B0-donations)
-
-## ⚖️Лицензирование
-
-Проект распространяется на условиях лицензии [MIT](https://github.com/Flowseal/zapret-discord-youtube/blob/main/LICENSE.txt)
-
-## 🩷Благодарность участникам проекта
-
-[![Contributors](https://contrib.rocks/image?repo=Flowseal/zapret-discord-youtube)](https://github.com/Flowseal/zapret-discord-youtube/graphs/contributors)
-
-💖 Отдельная благодарность разработчику [zapret2](https://github.com/bol-van/zapret2) - [bol-van](https://github.com/bol-van)
+Licensed under the [MIT License](LICENSE.txt).
