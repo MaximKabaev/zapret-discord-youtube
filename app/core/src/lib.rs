@@ -958,7 +958,7 @@ impl Engine {
 
     pub fn check_updates(&self) -> UpdateInfo {
         let current = self.zapret_version();
-        let release_url = "https://github.com/Flowseal/zapret-discord-youtube/releases/latest".to_string();
+        let release_url = "https://github.com/MaximKabaev/zapret-discord-youtube/releases/latest".to_string();
         match net::get_text(net::VERSION_URL) {
             Ok(v) => {
                 let latest = v.trim().to_string();

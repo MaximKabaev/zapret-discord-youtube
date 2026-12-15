@@ -1,7 +1,7 @@
 //! HTTP helpers (upstream data files, dynamic preset sources).
 use std::time::Duration;
 
-pub const VERSION_URL: &str = "https://raw.githubusercontent.com/Flowseal/zapret-discord-youtube/main/.service/version.txt";
+pub const VERSION_URL: &str = "https://raw.githubusercontent.com/MaximKabaev/zapret-discord-youtube/main/.service/version.txt";
 pub const IPSET_URL: &str = "https://raw.githubusercontent.com/Flowseal/zapret-discord-youtube/refs/heads/main/.service/ipset-service.txt";
 pub const HOSTS_URL: &str = "https://raw.githubusercontent.com/Flowseal/zapret-discord-youtube/refs/heads/main/.service/hosts";
 

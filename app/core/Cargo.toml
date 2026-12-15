@@ -1,6 +1,6 @@
 [package]
 name = "zapret-core"
-version = "0.1.0"
+version = "1.0.0"
 edition = "2021"
 license = "MIT"
 description = "Platform logic for the Zapret desktop app: strategies, settings, lists, presets, service control, diagnostics, tests."

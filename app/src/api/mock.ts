@@ -434,7 +434,7 @@ export const mockApi: ZapretApi = {
       current: status.zapretVersion,
       latest: "1.9.8",
       hasUpdate: true,
-      releaseUrl: "https://github.com/Flowseal/zapret-discord-youtube/releases",
+      releaseUrl: "https://github.com/MaximKabaev/zapret-discord-youtube/releases/latest",
       error: null,
     }),
   async updateIpsetList() {
