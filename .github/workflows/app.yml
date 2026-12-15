@@ -3,6 +3,7 @@ name: App
 on:
   push:
     paths: ["app/**", ".github/workflows/app.yml"]
+    tags: ["app-v*"]
   pull_request:
     paths: ["app/**"]
   workflow_dispatch:
@@ -13,7 +14,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
-      - name: Core unit tests (parses the real general*.bat files)
+      - name: Fetch the macOS engine (its strategies are tested too)
+        run: app/scripts/fetch-mac-engine.sh
+      - name: Core unit tests (real general*.bat files, macOS strategies, presets)
         working-directory: app/core
         run: cargo test
 
@@ -38,11 +41,64 @@ jobs:
       - name: Portable bundle (upstream files + zapret.exe)
         shell: bash
         run: |
-          mkdir -p out/zapret
-          cp -r bin lua lists utils out/zapret/
-          cp *.bat out/zapret/
-          cp app/src-tauri/target/release/zapret.exe out/zapret/
+          VER=$(node -p "require('./app/package.json').version")
+          D="out/Zapret-App-$VER"
+          mkdir -p "$D"
+          cp -r bin lua lists utils .service "$D/"
+          cp *.bat LICENSE.txt "$D/"
+          rm -f "$D/lists/list-exclude-app.txt" "$D/utils/zapret-app.json"
+          cp app/src-tauri/target/release/zapret.exe "$D/"
+          (cd out && 7z a -tzip "Zapret-App-$VER-windows.zip" "Zapret-App-$VER" >/dev/null)
       - uses: actions/upload-artifact@v4
         with:
           name: zapret-app-windows
-          path: out/zapret
+          path: out/*.zip
+
+  build-macos:
+    runs-on: macos-14
+    needs: core-tests
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: actions/setup-node@v4
+        with:
+          node-version: lts/*
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: app/src-tauri
+      - name: Fetch the macOS engine (zapret-for-mac, pinned + checksum)
+        run: app/scripts/fetch-mac-engine.sh
+      - name: Install UI dependencies
+        working-directory: app
+        run: npm ci
+      - name: Build Zapret.app + .dmg
+        working-directory: app
+        run: npx tauri build
+      - name: Collect
+        run: |
+          VER=$(node -p "require('./app/package.json').version")
+          mkdir -p out
+          cp app/src-tauri/target/release/bundle/dmg/*.dmg "out/Zapret-App-$VER-macos-arm64.dmg"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: zapret-app-macos
+          path: out/*.dmg
+
+  # Tag app-vX.Y.Z -> draft release with both downloads (review it, then publish).
+  draft-release:
+    if: startsWith(github.ref, 'refs/tags/app-v')
+    needs: [build-windows, build-macos]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Create draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd dist && sha256sum * > SHA256SUMS.txt && cat SHA256SUMS.txt
+          gh release create "$GITHUB_REF_NAME" * -R "$GITHUB_REPOSITORY" --draft --title "Zapret App ${GITHUB_REF_NAME#app-v}" --notes "Draft built by CI. Edit the notes, then publish."

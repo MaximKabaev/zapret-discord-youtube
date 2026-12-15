@@ -1,27 +1,35 @@
 import { chromium } from "playwright";
-import { readdir, writeFile, unlink } from "node:fs/promises";
-const b = await chromium.launch();
-const p = await b.newPage({ viewport: { width: 1320, height: 1 } });
-const files = await readdir("screenshots");
-for (const [w, theme, lang] of [
-  [900, "dark", "ru"],
-  [1100, "light", "en"],
-  [900, "light", "en"],
-  [1100, "dark", "ru"],
-]) {
-  const prefix = w + "x" + (w === 900 ? 600 : 720) + "-" + theme + "-" + lang;
-  const names = files.filter((f) => f.startsWith(prefix) && f.endsWith(".png"));
-  if (!names.length) continue;
-  await writeFile(
-    "screenshots/review.html",
-    "<style>body{margin:0;background:#888}img{width:438px;margin:1px;vertical-align:top}</style>" +
-      names.map((f) => '<img src="' + f + '">').join(""),
-  );
-  await p.goto("file://" + process.cwd() + "/screenshots/review.html");
-  await p.screenshot({
-    path: "screenshots/review-" + prefix + ".png",
-    fullPage: true,
-  });
+import { readFile } from "node:fs/promises";
+import { pathToFileURL } from "node:url";
+
+const files = (await readFile("screenshots/files.txt", "utf8"))
+  .trim()
+  .split("\n");
+const groups = new Map();
+for (const file of files) {
+  const prefix = file.match(/^(.*?-(dark|light)-(ru|en))-/)[1];
+  if (!groups.has(prefix)) groups.set(prefix, []);
+  groups.get(prefix).push(file);
 }
-await unlink("screenshots/review.html");
-await b.close();
+const browser = await chromium.launch();
+try {
+  const page = await browser.newPage({ viewport: { width: 1320, height: 1 } });
+  await page.goto(pathToFileURL("screenshots/files.txt").href);
+  for (const [prefix, names] of groups) {
+    await page.setContent(
+      "<style>body{margin:0;background:#888}img{width:438px;margin:1px;vertical-align:top}</style>" +
+        names
+          .map((file) => '<img src="' + pathToFileURL(file).href + '">')
+          .join(""),
+    );
+    await page.evaluate(() =>
+      Promise.all([...document.images].map((img) => img.decode())),
+    );
+    await page.screenshot({
+      path: prefix.replace("screenshots/", "screenshots/review-") + ".png",
+      fullPage: true,
+    });
+  }
+} finally {
+  await browser.close();
+}

@@ -32,8 +32,11 @@ const read = async <T>(data: T) => {
   return structuredClone(data);
 };
 const params = new URLSearchParams(location.search);
+const mac = params.get("platform") === "macos";
+const needsInstall = mac && params.has("firstRun");
+const defaultStrategy = "general (ALT11)";
 let settings: Settings = {
-  strategy: "general (ALT11)",
+  strategy: defaultStrategy,
   gameFilter: {
     mode: "disabled",
     tcpPorts: "1024-65535",
@@ -51,18 +54,20 @@ let settings: Settings = {
   },
 };
 let status: Status = {
+  platform: mac ? "macos" : "windows",
+  needsInstall,
   bypass: "off",
   mode: null,
-  service: "not_installed",
-  windivert: "not_installed",
+  service: mac && !needsInstall ? "running" : "not_installed",
+  windivert: mac && !needsInstall ? "stopped" : "not_installed",
   winwsRunning: false,
   installedStrategy: null,
   pendingRestart: false,
   error: null,
   isAdmin: true,
-  zapretVersion: "1.9.7",
+  zapretVersion: mac ? "zapret-for-mac v0.2.0" : "1.9.7",
   appVersion: "1.0.0",
-  rootDir: "C:\\Zapret",
+  rootDir: mac ? "/Applications/Zapret.app" : "C:\\Zapret",
 };
 const logs: LogLine[] = [];
 function log(
@@ -76,7 +81,14 @@ function log(
 }
 log("Zapret started");
 log("Loaded settings and user lists");
-log("Service is not installed", "service");
+log(
+  mac
+    ? needsInstall
+      ? "Engine is not installed"
+      : "Engine ready"
+    : "Service is not installed",
+  "service",
+);
 function change(patch: Partial<Status>) {
   status = { ...status, ...patch };
   emit("status", status);
@@ -89,15 +101,28 @@ function dirty() {
 async function power(on: boolean, manual?: string) {
   change({
     bypass: on ? "starting" : "stopping",
-    service: on ? "start_pending" : "stop_pending",
+    service: mac ? status.service : on ? "start_pending" : "stop_pending",
   });
   await delay(560);
-  log(on ? "Started winws2" : "Stopped winws2", "winws");
+  if (mac)
+    log(on ? "Started packet filter" : "Stopped packet filter", "service");
+  else log(on ? "Started winws2" : "Stopped winws2", "winws");
   return change({
     bypass: on ? "on" : "off",
     mode: on ? (manual ? "manual" : "service") : null,
-    service: on && !manual ? "running" : "not_installed",
-    windivert: on ? "running" : "not_installed",
+    needsInstall: !on && status.needsInstall,
+    service: mac
+      ? on
+        ? "running"
+        : status.service
+      : on && !manual
+        ? "running"
+        : "not_installed",
+    windivert: on
+      ? "running"
+      : mac && !status.needsInstall
+        ? "stopped"
+        : "not_installed",
     installedStrategy: on && !manual ? settings.strategy : null,
     pendingRestart: false,
     winwsRunning: on,
@@ -105,13 +130,13 @@ async function power(on: boolean, manual?: string) {
 }
 const strategies: Strategy[] = [
   "",
-  ...Array.from({ length: 14 }, (_, i) => "ALT" + (i ? i + 1 : "")),
+  ...Array.from({ length: mac ? 12 : 14 }, (_, i) => "ALT" + (i ? i + 1 : "")),
   "EXP",
   "FAKE TLS AUTO",
   "FAKE TLS AUTO ALT",
   "FAKE TLS AUTO ALT2",
   "FAKE TLS AUTO ALT3",
-  "FAKE TLS AUTO ALT4",
+  ...(!mac ? ["FAKE TLS AUTO ALT4"] : []),
   "SIMPLE FAKE",
   "SIMPLE FAKE ALT",
   "SIMPLE FAKE ALT2",
@@ -143,6 +168,14 @@ const strategies: Strategy[] = [
   lastTest: null,
   recommended: false,
 }));
+if (mac) {
+  strategies.push({
+    ...strategies[0],
+    id: "cloud-gaming",
+    label: "Cloud gaming",
+    menuIndex: strategies.length + 1,
+  });
+}
 let test: TestProgress = {
   running: false,
   kind: "standard",
@@ -161,11 +194,19 @@ let learn: LearnProgress = {
   ips: [],
   error: null,
 };
-const processes = ["Discord", "chrome", "TslGame", "steam", "Code"].map(
-  (name, i) => ({ name: name + ".exe", title: name, pid: 1350 + i }),
-);
+const processes = (
+  mac
+    ? ["Discord", "Safari", "Steam", "Code"]
+    : ["Discord", "chrome", "TslGame", "steam", "Code"]
+).map((name, i) => ({
+  name: mac ? name : name + ".exe",
+  title: name,
+  pid: 1350 + i,
+}));
 const presets = catalog.presets.map((p) => ({
   ...p,
+  descriptionRu: p.descriptionRu ?? null,
+  tipsRu: p.tipsRu ?? [],
   enabled: p.builtin || ["github", "cloudflare"].includes(p.id),
 })) as Preset[];
 const entries: CustomEntries = {
@@ -209,14 +250,50 @@ function parse(input: string): ParsedEntry {
       ].some((d) => value === d || value.endsWith("." + d)),
   };
 }
-const fakes: FakesInfo = {
-  options: ["quic_initial_www_google_com", "stun", "discord"],
-  discordUdp: "discord",
-  gameUdp: "stun",
-};
+const fakes: FakesInfo = mac
+  ? { options: [], discordUdp: null, gameUdp: null }
+  : {
+      options: ["quic_initial_www_google_com", "stun", "discord"],
+      discordUdp: "discord",
+      gameUdp: "stun",
+    };
 const fixed = new Set<string>();
 function diagnostics(): DiagnosticCheck[] {
   const en = settings.app.language === "en";
+  if (mac) {
+    const checks: DiagnosticCheck[] = [
+      {
+        id: "engine",
+        title: en ? "Network engine" : "Сетевой движок",
+        detail: status.needsInstall
+          ? en
+            ? "Installs when you first turn on bypass"
+            : "Установится при первом включении обхода"
+          : "zapretd",
+        status: status.needsInstall ? "warn" : "ok",
+        fixId: null,
+        fixLabel: null,
+        link: null,
+      },
+    ];
+    if (!status.needsInstall) {
+      const repair = !fixed.has("repair");
+      checks.push({
+        id: "engine-1",
+        title: en ? "Packet filter" : "Пакетный фильтр",
+        detail: repair
+          ? en
+            ? "Filter rules need a refresh"
+            : "Нужно обновить правила фильтра"
+          : "pf + BPF",
+        status: repair ? "warn" : "ok",
+        fixId: repair ? "repair" : null,
+        fixLabel: repair ? "Repair" : null,
+        link: null,
+      });
+    }
+    return checks;
+  }
   return ["Windows", "WinDivert", "DNS", "Discord", "GoodbyeDPI"].map(
     (title, i) => {
       const ok = i < 3 || fixed.has(title);
@@ -247,6 +324,22 @@ export const mockApi: ZapretApi = {
   getStatus: () => read(status),
   turnOn: () => power(true),
   turnOff: () => power(false),
+  async uninstallEngine() {
+    if (!mac) return power(false);
+    await delay();
+    log("Removed network engine", "service");
+    return change({
+      needsInstall: true,
+      bypass: "off",
+      mode: null,
+      service: "not_installed",
+      windivert: "not_installed",
+      winwsRunning: false,
+      installedStrategy: null,
+      pendingRestart: false,
+      error: null,
+    });
+  },
   applyChanges: () => power(true),
   tryStrategy: (id) => power(true, id),
   stopTry: () => power(false),
@@ -341,7 +434,7 @@ export const mockApi: ZapretApi = {
     const timer = setInterval(() => {
       const i = test.results.length,
         s = queue[i],
-        score = s.label === "ALT 11" ? 1 : ((i * 7) % 11) / 12;
+        score = s.id === defaultStrategy ? 1 : ((i * 7) % 11) / 12;
       test.results.push({
         strategyId: s.id,
         score,
@@ -398,7 +491,7 @@ export const mockApi: ZapretApi = {
     emit("learn-progress", learn);
     const timer = setInterval(() => {
       learn.secondsLeft--;
-      if (!learn.domains.length)
+      if (!mac && !learn.domains.length)
         learn.domains = [
           { value: "cdn.example.org", alreadyCovered: false },
           { value: "discord.com", alreadyCovered: true },
@@ -431,10 +524,11 @@ export const mockApi: ZapretApi = {
   },
   checkUpdates: () =>
     read({
-      current: status.zapretVersion,
-      latest: "1.9.8",
+      current: status.appVersion,
+      latest: "1.1.0",
       hasUpdate: true,
-      releaseUrl: "https://github.com/MaximKabaev/zapret-discord-youtube/releases/latest",
+      releaseUrl:
+        "https://github.com/MaximKabaev/zapret-discord-youtube/releases/latest",
       error: null,
     }),
   async updateIpsetList() {

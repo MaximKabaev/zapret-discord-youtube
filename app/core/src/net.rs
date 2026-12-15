@@ -1,7 +1,9 @@
 //! HTTP helpers (upstream data files, dynamic preset sources).
 use std::time::Duration;
 
-pub const VERSION_URL: &str = "https://raw.githubusercontent.com/MaximKabaev/zapret-discord-youtube/main/.service/version.txt";
+/// Latest app release (tags look like "app-v1.1.0").
+pub const LATEST_RELEASE_API: &str = "https://api.github.com/repos/MaximKabaev/zapret-discord-youtube/releases/latest";
+pub const RELEASES_URL: &str = "https://github.com/MaximKabaev/zapret-discord-youtube/releases/latest";
 pub const IPSET_URL: &str = "https://raw.githubusercontent.com/Flowseal/zapret-discord-youtube/refs/heads/main/.service/ipset-service.txt";
 pub const HOSTS_URL: &str = "https://raw.githubusercontent.com/Flowseal/zapret-discord-youtube/refs/heads/main/.service/hosts";
 
@@ -63,5 +65,31 @@ mod tests {
         )
         .unwrap();
         assert_eq!(super::parse_sdr(&v), vec!["155.133.248.34", "155.133.248.35"]);
+    }
+}
+
+/// "app-v1.2.0" / "v1.2.0" / "1.2.0" -> (1, 2, 0).
+pub fn parse_version(tag: &str) -> Option<(u32, u32, u32)> {
+    let v = tag.trim().trim_start_matches("app-").trim_start_matches('v');
+    let mut it = v.split(|c: char| c == '.' || c == '-').map(|p| p.parse::<u32>().ok());
+    Some((it.next()??, it.next().flatten().unwrap_or(0), it.next().flatten().unwrap_or(0)))
+}
+
+/// Latest released app version and its page.
+pub fn latest_release() -> Result<(String, String), String> {
+    let v: serde_json::Value = serde_json::from_str(&get_text(LATEST_RELEASE_API)?).map_err(|e| e.to_string())?;
+    let tag = v["tag_name"].as_str().ok_or("No release found")?.to_string();
+    let url = v["html_url"].as_str().unwrap_or(RELEASES_URL).to_string();
+    Ok((tag, url))
+}
+
+#[cfg(test)]
+mod version_tests {
+    #[test]
+    fn versions() {
+        assert_eq!(super::parse_version("app-v1.2.3"), Some((1, 2, 3)));
+        assert_eq!(super::parse_version("v1.10"), Some((1, 10, 0)));
+        assert!(super::parse_version("app-v1.10.0") > super::parse_version("1.9.9"));
+        assert_eq!(super::parse_version("nope"), None);
     }
 }

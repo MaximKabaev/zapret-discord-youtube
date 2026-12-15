@@ -9,6 +9,22 @@ import {
   siFortnite,
   siPubg,
   siCounterstrike,
+  siX,
+  siTwitch,
+  siInstagram,
+  siFacebook,
+  siMedium,
+  siSoundcloud,
+  siPatreon,
+  siProton,
+  siSpeedtest,
+  siTelegram,
+  siWhatsapp,
+  siSignal,
+  siViber,
+  siSnapchat,
+  siRoblox,
+  siDota2,
 } from "simple-icons";
 import type { Settings, Strategy } from "./api";
 export const pages = {
@@ -43,32 +59,57 @@ const logos: Record<string, typeof siGithub> = {
   fortnite: siFortnite,
   pubg: siPubg,
   counterstrike: siCounterstrike,
+  x: siX,
+  twitch: siTwitch,
+  instagram: siInstagram,
+  facebook: siFacebook,
+  medium: siMedium,
+  soundcloud: siSoundcloud,
+  patreon: siPatreon,
+  proton: siProton,
+  speedtest: siSpeedtest,
+  telegram: siTelegram,
+  whatsapp: siWhatsapp,
+  signal: siSignal,
+  viber: siViber,
+  snapchat: siSnapchat,
+  roblox: siRoblox,
+  dota2: siDota2,
+};
+const avatarColors: Record<string, string> = {
+  linkedin: "#2685cc",
+  rutracker: "#508ae0",
+  facetime: "#25ad5c",
+  deadlock: "#bc8a56",
+  rust: "#d3593e",
+  warframe: "#579fc3",
+  tarkov: "#ad8c55",
+  minecraft: "#63a640",
+  t3code: "#d65898",
 };
 export function Logo({ icon, name }: { icon: string; name: string }) {
   const logo = logos[icon];
+  const color =
+    logo &&
+    !["000000", "FFFFFF", "141526", "181717", "242424"].includes(logo.hex)
+      ? "#" + logo.hex
+      : avatarColors[icon];
   return (
     <span
-      title={name}
+      aria-hidden
       className={"logo " + icon}
       style={{
-        color: ["youtube", "discord", "cloudflare", "pubg"].includes(icon)
-          ? "#" + logo.hex
-          : undefined,
+        color: color && `color-mix(in srgb, ${color} 82%, var(--text))`,
       }}
     >
       {logo ? (
-        <svg
-          viewBox="0 0 24 24"
-          fill="currentColor"
-          role="img"
-          aria-label={name}
-        >
+        <svg viewBox="0 0 24 24" fill="currentColor">
           <path d={logo.path} />
         </svg>
       ) : icon === "t3code" ? (
         "T3"
       ) : (
-        "W"
+        name.charAt(0).toUpperCase()
       )}
     </span>
   );

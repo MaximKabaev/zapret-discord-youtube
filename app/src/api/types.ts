@@ -37,6 +37,14 @@ export interface Status {
   zapretVersion: string;
   appVersion: string;
   rootDir: string;
+  /**
+   * "windows": winws2 + WinDivert, the "zapret" Windows service (service/windivert below are real services).
+   * "macos": zapretd daemon from zapret-for-mac. `service` = the daemon (running / stopped / not_installed),
+   * `windivert` = its packet datapath (pf + BPF). No fakes, no YouTube WS, no TCP timestamps there.
+   */
+  platform: "windows" | "macos";
+  /** macOS: the engine isn't installed yet; the first Turn on asks for the Mac password once. Always false on Windows. */
+  needsInstall: boolean;
 }
 
 // ---------- strategies ----------
@@ -162,6 +170,9 @@ export interface Preset {
   unexclude: string[];
   /** Short tips shown under the preset (plain text). */
   tips: string[];
+  /** Russian description/tips when available (fall back to the English ones). */
+  descriptionRu: string | null;
+  tipsRu: string[];
   enabled: boolean;
 }
 
@@ -219,6 +230,7 @@ export interface DiagnosticCheck {
   link: string | null;
 }
 
+/** App update check: `current` is the app version, `latest` the newest GitHub release (the release bundles the engine). */
 export interface UpdateInfo {
   current: string;
   latest: string | null;
@@ -292,6 +304,8 @@ export interface ZapretApi {
   /** Appends/replaces the zapret block in the Windows hosts file (backup first). */
   applyHosts(): Promise<HostsInfo>; // apply_hosts
   getLogs(): Promise<LogLine[]>; // get_logs
+  /** macOS: remove the engine daemon from this Mac (password prompt). Windows: same as turnOff. */
+  uninstallEngine(): Promise<Status>; // uninstall_engine
   openExternal(url: string): Promise<void>; // open_external
   openFolder(which: "root" | "lists" | "results"): Promise<void>; // open_folder
 }

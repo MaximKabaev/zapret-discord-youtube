@@ -17,6 +17,10 @@ const SKIP: &[&str] = &[
     "applicationframehost.exe", "systemsettings.exe", "widgets.exe", "widgetservice.exe", "phoneexperiencehost.exe", "crossdeviceresume.exe",
     "backgroundtaskhost.exe", "compattelrunner.exe", "wudfhost.exe", "sppsvc.exe", "tailscaled.exe", "sshd.exe", "cmd.exe", "powershell.exe",
     "netstat.exe", "curl.exe", "msedgewebview2.exe",
+    // macOS
+    "kernel_task", "launchd", "windowserver", "loginwindow", "mds", "mds_stores", "mdworker_shared", "cfprefsd", "distnoted",
+    "trustd", "syspolicyd", "zapretd", "zaprctl", "lsof", "curl", "finder", "dock", "systemuiserver", "controlcenter",
+    "notificationcenter", "spotlight", "coreaudiod", "bluetoothd", "airportd", "configd", "mdnsresponder", "rapportd", "sharingd",
 ];
 
 pub fn list_processes() -> Vec<RunningProcess> {
@@ -81,7 +85,57 @@ pub fn parse_netstat(text: &str, pids: &BTreeSet<u32>) -> BTreeSet<String> {
     out
 }
 
+/// Remote public IPs the given processes are connected to.
+#[cfg(not(target_os = "macos"))]
+fn connections(pids: &BTreeSet<u32>) -> BTreeSet<String> {
+    let mut ips = BTreeSet::new();
+    for proto in ["TCP", "TCPv6"] {
+        if let Ok(o) = sys::run_hidden("netstat", &["-ano", "-p", proto]) {
+            ips.extend(parse_netstat(&crate::util::decode(&o.stdout), pids));
+        }
+    }
+    ips
+}
+
+#[cfg(target_os = "macos")]
+fn connections(pids: &BTreeSet<u32>) -> BTreeSet<String> {
+    if pids.is_empty() {
+        return BTreeSet::new();
+    }
+    let list: Vec<String> = pids.iter().map(u32::to_string).collect();
+    let Ok(o) = sys::run_hidden("/usr/sbin/lsof", &["-nP", "-a", "-i", "-p", &list.join(",")]) else {
+        return BTreeSet::new();
+    };
+    parse_lsof(&crate::util::decode(&o.stdout))
+}
+
+/// Parse `lsof -nP -i` rows: the NAME column is `local->remote:port` for connected sockets.
+pub fn parse_lsof(text: &str) -> BTreeSet<String> {
+    let mut out = BTreeSet::new();
+    for l in text.lines().skip(1) {
+        let Some(name) = l.split_whitespace().find(|f| f.contains("->")) else { continue };
+        let remote = name.split("->").nth(1).unwrap_or("");
+        let host = match remote.rsplit_once(':') {
+            Some((h, _)) => h.trim_start_matches('[').trim_end_matches(']'),
+            None => continue,
+        };
+        if let Ok(ip) = host.parse::<IpAddr>() {
+            if public_ip(&ip) {
+                out.insert(ip.to_string());
+            }
+        }
+    }
+    out
+}
+
+/// DNS cache as name -> IPs. macOS doesn't expose its resolver cache, so only IPs are learned there.
+#[cfg(target_os = "macos")]
+fn dns_cache() -> BTreeMap<String, BTreeSet<String>> {
+    BTreeMap::new()
+}
+
 /// DNS cache as name -> IPs.
+#[cfg(not(target_os = "macos"))]
 fn dns_cache() -> BTreeMap<String, BTreeSet<String>> {
     let mut m: BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
     let Ok(o) = sys::run_hidden(
@@ -135,12 +189,7 @@ pub fn start(e: &Arc<Engine>, pid: u32, seconds: u32) -> Result<(), String> {
         let mut last_dns = Instant::now();
         loop {
             let pids = pids_named(&name);
-            if let Ok(o) = sys::run_hidden("netstat", &["-ano", "-p", "TCP"]) {
-                ips.extend(parse_netstat(&crate::util::decode(&o.stdout), &pids));
-            }
-            if let Ok(o) = sys::run_hidden("netstat", &["-ano", "-p", "TCPv6"]) {
-                ips.extend(parse_netstat(&crate::util::decode(&o.stdout), &pids));
-            }
+            ips.extend(connections(&pids));
             if last_dns.elapsed() > Duration::from_secs(6) {
                 for (k, v) in dns_cache() {
                     dns.entry(k).or_default().extend(v);
@@ -192,6 +241,15 @@ pub fn stop(e: &Engine) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn lsof_rows() {
+        let t = "COMMAND PID USER FD TYPE DEVICE SIZE/OFF NODE NAME\nDiscord 501 me 30u IPv4 0x1 0t0 TCP 192.168.1.5:50123->162.159.135.232:443 (ESTABLISHED)\nDiscord 501 me 31u IPv6 0x2 0t0 TCP [fd00::2]:50124->[2606:4700::6810:1]:443 (ESTABLISHED)\nDiscord 501 me 32u IPv4 0x3 0t0 UDP *:5353\nDiscord 501 me 33u IPv4 0x4 0t0 TCP 192.168.1.5:50125->10.0.0.1:443 (ESTABLISHED)\n";
+        let ips = parse_lsof(t);
+        assert!(ips.contains("162.159.135.232"));
+        assert!(ips.contains("2606:4700::6810:1"));
+        assert_eq!(ips.len(), 2);
+    }
 
     #[test]
     fn netstat_rows() {

@@ -44,6 +44,11 @@ pub struct Status {
     pub zapret_version: String,
     pub app_version: String,
     pub root_dir: String,
+    /// "windows" or "macos". The UI hides features a platform doesn't have.
+    pub platform: String,
+    /// Mac only: the background engine isn't installed yet (the first Turn on asks for the password).
+    #[serde(default)]
+    pub needs_install: bool,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -332,6 +337,10 @@ pub struct Preset {
     pub unexclude: Vec<String>,
     #[serde(default)]
     pub tips: Vec<String>,
+    #[serde(default)]
+    pub description_ru: Option<String>,
+    #[serde(default)]
+    pub tips_ru: Vec<String>,
     #[serde(default, skip_serializing)]
     pub dynamic_ip_source: Option<String>,
     #[serde(default)]

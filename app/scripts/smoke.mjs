@@ -22,6 +22,8 @@ try {
   await ready();
   assert.equal(await p.locator("html").getAttribute("data-theme"), "light");
   assert.equal(await p.locator("h1").innerText(), "Settings");
+  assert.match(await p.locator("main").innerText(), /YouTube WebSocket/);
+  assert.equal(await p.locator(".row .bad").count(), 0);
   await p.locator('[name="ports"]').first().fill("1000-2000,3000");
   await click("form button");
   await nav("apps");
@@ -54,9 +56,60 @@ try {
   await p.fill("textarea", "invalid");
   await click("dialog .primary");
   await p.getByText(/Invalid address/).waitFor();
-  console.log(
-    "Passed language, theme, ports, game, fix, hosts, cancel and invalid input checks",
+  await p.goto("http://localhost:1420/?platform=macos&firstRun&lang=en");
+  await ready();
+  await p.locator(".install-note").waitFor();
+  assert.match(await p.locator(".hero").innerText(), /ALT ?11/);
+  await click("#power");
+  assert.equal(await p.locator(".install-note").count(), 0);
+  assert.equal(await p.locator(".services .good").count(), 2);
+  await click("#power");
+  assert.equal(await p.locator(".services .good").count(), 1);
+  await nav("strategy");
+  assert.equal(await p.locator(".strategyRow").count(), 22);
+  assert.doesNotMatch(
+    await p.locator("main").innerText(),
+    /ALT 1[34]|FAKE TLS AUTO ALT 4/,
   );
+  await nav("apps");
+  assert.equal(await p.locator(".preset").count(), 34);
+  const search = p.getByRole("searchbox");
+  await search.fill("FBCDN.net");
+  assert.equal(await p.locator(".preset").count(), 2);
+  await search.fill("Warframe");
+  await click(".preset .toggle");
+  assert.doesNotMatch(
+    await p.locator("dialog").innerText(),
+    /enable the game filter/,
+  );
+  await p.keyboard.press("Escape");
+  await search.fill("T.me");
+  await click('[aria-label="Telegram"]');
+  await p.getByText(/enable the full IP list/).waitFor();
+  await p.keyboard.press("Escape");
+  await nav("diagnostics");
+  await click(".panel .row button");
+  assert.doesNotMatch(await p.locator("dialog").innerText(), /Windows/);
+  await click("dialog .primary");
+  assert.equal(await p.getByText("Repair", { exact: true }).count(), 0);
+  await nav("updates");
+  await click(".row button");
+  const updates = await p.locator("main").innerText();
+  for (const text of ["App version · 1.0.0", "1.1.0", "zapret-for-mac v0.2.0"])
+    assert.ok(updates.includes(text));
+  await nav("settings");
+  assert.doesNotMatch(
+    await p.locator("main").innerText(),
+    /Windows|UDP fake packets|YouTube WebSocket/,
+  );
+  await click(".row .bad");
+  await p.keyboard.press("Escape");
+  await click(".row .bad");
+  await click("dialog .bad");
+  assert.ok(await p.locator(".row .bad").isDisabled());
+  await nav("home");
+  await p.locator(".install-note").waitFor();
+  console.log("Passed Windows and macOS interaction checks");
 } finally {
   await browser.close();
 }

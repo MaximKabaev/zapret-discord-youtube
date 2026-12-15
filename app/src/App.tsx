@@ -82,8 +82,7 @@ export default function App() {
     [toast, N] = useState(""),
     [kind, K] = useState<TestProgress["kind"]>("standard"),
     [confirm, D] = useState(false);
-  const diagnosticsStarted = useRef(false),
-    lock = useRef(false),
+  const lock = useRef(false),
     main = useRef<HTMLElement>(null);
   const lang = settings?.app.language ?? "ru",
     t = translate(lang),
@@ -138,15 +137,23 @@ export default function App() {
         }
       }),
     ];
-    if (!diagnosticsStarted.current) {
-      diagnosticsStarted.current = true;
-      api
-        .runDiagnostics()
-        .then(C)
-        .catch((e) => N(String(e)));
-    }
     return () => subs.forEach((f) => f());
   }, []);
+  useEffect(() => {
+    if (!status) return;
+    let current = true;
+    api
+      .runDiagnostics()
+      .then((checks) => {
+        if (current) C(checks);
+      })
+      .catch((e) => {
+        if (current) N(String(e));
+      });
+    return () => {
+      current = false;
+    };
+  }, [status?.needsInstall, lang]);
   useEffect(() => {
     document.documentElement.lang = lang;
     document.documentElement.dataset.theme = settings?.app.theme ?? "system";
@@ -177,7 +184,8 @@ export default function App() {
       await refresh();
     });
   const { bypass, service, windivert, pendingRestart } = status;
-  const on = bypass === "on",
+  const mac = status.platform === "macos",
+    on = bypass === "on",
     changing = bypass === "starting" || bypass === "stopping",
     selected = strategies.find((s) => s.id === settings.strategy),
     active =
@@ -346,6 +354,14 @@ export default function App() {
                   {changing ? <LoaderCircle className="spin" /> : <Power />}
                 </button>
                 <h2 aria-live="polite">{states[bypass]}</h2>
+                {mac && status.needsInstall && (
+                  <small className="install-note">
+                    {t(
+                      "Для установки движка macOS один раз запросит пароль.",
+                      "macOS will ask for your password once to install the engine.",
+                    )}
+                  </small>
+                )}
                 {status.error ? (
                   <small className="bad">{status.error}</small>
                 ) : (
@@ -377,8 +393,16 @@ export default function App() {
                   </div>
                   <div className="line services">
                     {[
-                      [t("Служба", "Service"), service],
-                      ["WinDivert", windivert],
+                      [
+                        mac ? t("Движок", "Engine") : t("Служба", "Service"),
+                        service,
+                      ],
+                      [
+                        mac
+                          ? t("Пакетный фильтр", "Packet filter")
+                          : "WinDivert",
+                        windivert,
+                      ],
                     ].map(([name, v]) => (
                       <span
                         key={name}
@@ -562,7 +586,7 @@ export default function App() {
           )}
           {page === "apps" && (
             <Apps
-              {...{ t, run, presets, entries, refresh }}
+              {...{ t, run, presets, entries, refresh, mac }}
               update={(p, u) => {
                 P(p);
                 U(u);
@@ -571,7 +595,11 @@ export default function App() {
             />
           )}
           {page === "settings" && (
-            <Preferences {...{ t, settings, save, run, refresh }} />
+            <Preferences
+              {...{ t, settings, save, run, refresh, mac }}
+              canRemove={!status.needsInstall && !test.running && !changing}
+              onRemoved={S}
+            />
           )}
           {["diagnostics", "updates", "logs"].includes(page) && (
             <Tools

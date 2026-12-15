@@ -1264,16 +1264,18 @@ dependencies = [
 
 [[package]]
 name = "zapret-core"
-version = "1.0.0"
+version = "1.1.0"
 dependencies = [
  "chrono",
  "native-tls",
+ "rustls",
  "serde",
  "serde_json",
  "sha2",
  "sysinfo",
  "tempfile",
  "ureq",
+ "webpki-roots 0.26.11",
  "windows-sys 0.59.0",
  "winreg",
 ]

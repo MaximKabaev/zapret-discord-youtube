@@ -262,7 +262,7 @@ pub fn family_for(id: &str) -> StrategyFamily {
 }
 
 /// Sort key used by service.bat: digit runs left-padded to 8.
-fn natural_key(name: &str) -> String {
+pub fn natural_key(name: &str) -> String {
     let mut out = String::new();
     let mut num = String::new();
     for c in name.to_lowercase().chars() {

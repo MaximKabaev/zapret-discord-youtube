@@ -167,6 +167,9 @@ pub struct AppConfig {
     pub auto: AutoSettings,
     /// Set when something that needs a restart changed but isn't visible in the service command line (fakes).
     pub restart_needed: bool,
+    /// Mac: whether the user wants the bypass on. The engine daemon always starts enabled at boot,
+    /// so the app re-applies "off" when it launches.
+    pub desired_on: Option<bool>,
 }
 
 pub fn config_path(root: &Path) -> PathBuf {

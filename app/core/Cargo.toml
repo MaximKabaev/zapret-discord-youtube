@@ -1,6 +1,6 @@
 [package]
 name = "zapret-core"
-version = "1.0.0"
+version = "1.1.0"
 edition = "2021"
 license = "MIT"
 description = "Platform logic for the Zapret desktop app: strategies, settings, lists, presets, service control, diagnostics, tests."
@@ -8,12 +8,16 @@ description = "Platform logic for the Zapret desktop app: strategies, settings, 
 [dependencies]
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
-sha2 = "0.10"
 chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
 sysinfo = { version = "0.32", default-features = false, features = ["system"] }
 
+[target.'cfg(not(target_os = "macos"))'.dependencies]
+sha2 = "0.10"
+
 [target.'cfg(not(windows))'.dependencies]
 ureq = { version = "2", default-features = false, features = ["tls", "json"] }
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
+webpki-roots = "0.26"
 
 [target.'cfg(windows)'.dependencies]
 ureq = { version = "2", default-features = false, features = ["native-tls", "json"] }

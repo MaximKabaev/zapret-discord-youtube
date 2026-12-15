@@ -1,5 +1,5 @@
 {
-  "$comment": "App presets. Shared by the Rust backend (include_str!) and the UI mock. Domains go to lists/list-general-user.txt, ipRanges to lists/ipset-all.txt, each inside a managed '# >>> zapret-app' block. 'builtin' presets are already covered by the upstream lists and are always on.",
+  "$comment": "App presets. Shared by the Rust backend (include_str!) and the UI mock. Domains go to lists/list-general-user.txt, ipRanges to lists/ipset-all.txt, each inside a managed '# >>> zapret-app' block. 'builtin' presets are already covered by the upstream lists and are always on. Optional 'descriptionRu' / 'tipsRu' carry the Russian text.",
   "presets": [
     {
       "id": "youtube",
@@ -9,6 +9,7 @@
       "builtin": true,
       "confidence": "verified",
       "description": "Covered by the built-in YouTube profile (lists/list-google.txt).",
+      "descriptionRu": "YouTube уже входит во встроенный профиль (lists/list-google.txt).",
       "domains": [],
       "ipRanges": [],
       "requires": {},
@@ -23,6 +24,7 @@
       "builtin": true,
       "confidence": "verified",
       "description": "Covered by the built-in Discord, Discord Voice and Discord Media profiles.",
+      "descriptionRu": "Встроенные профили Discord, Discord Voice и Discord Media охватывают переписку, голосовую связь и медиа.",
       "domains": [],
       "ipRanges": [],
       "requires": {},
@@ -37,6 +39,7 @@
       "builtin": false,
       "confidence": "verified",
       "description": "Cloudflare's own sites plus its published IP ranges, so sites behind Cloudflare open too.",
+      "descriptionRu": "Сайты Cloudflare и опубликованные диапазоны IP-адресов, включая адреса сайтов за Cloudflare.",
       "domains": [
         "cloudflare.com",
         "cloudflare.net",
@@ -74,6 +77,7 @@
       "builtin": false,
       "confidence": "verified",
       "description": "Website, raw files, releases, Copilot and the container registry.",
+      "descriptionRu": "Сайт, исходные файлы, релизы, Copilot и реестр контейнеров.",
       "domains": [
         "github.com",
         "githubusercontent.com",
@@ -99,6 +103,7 @@
       "builtin": false,
       "confidence": "verified",
       "description": "Login, coordination server and DERP relays. Direct WireGuard (UDP) links between your devices are not affected.",
+      "descriptionRu": "Вход, сервер координации и ретрансляторы DERP. Прямые соединения WireGuard (UDP) между устройствами остаются без изменений.",
       "domains": [
         "tailscale.com",
         "tailscale.io",
@@ -118,6 +123,7 @@
       "builtin": false,
       "confidence": "verified",
       "description": "T3 Code app, sign-in, T3 Connect relay and the Cloudflare tunnels it uses. AI providers that block by region can't be fixed with zapret.",
+      "descriptionRu": "Приложение T3 Code, вход, ретранслятор T3 Connect и туннели Cloudflare. Zapret не снимает региональные ограничения ИИ-сервисов.",
       "domains": [
         "t3.codes",
         "t3coderelay.com",
@@ -132,6 +138,513 @@
       "tips": []
     },
     {
+      "id": "x",
+      "name": "X (Twitter)",
+      "category": "web",
+      "icon": "x",
+      "builtin": false,
+      "confidence": "verified",
+      "description": "X / Twitter website, API, media (twimg) and short links.",
+      "descriptionRu": "Сайт и приложения X / Twitter, медиа (twimg) и короткие ссылки.",
+      "domains": [
+        "x.com",
+        "twitter.com",
+        "twimg.com",
+        "t.co",
+        "twttr.com",
+        "tweetdeck.com",
+        "periscope.tv",
+        "pscp.tv",
+        "ads-twitter.com"
+      ],
+      "ipRanges": [],
+      "requires": {},
+      "unexclude": [],
+      "tips": [
+        "Media (pbs/video.twimg.com) is served from Fastly/Cloudflare; if images don't load, check that your ISP isn't also blocking by IP."
+      ],
+      "tipsRu": [
+        "Медиа (pbs/video.twimg.com) отдаётся через Fastly/Cloudflare; если картинки не грузятся, возможно, провайдер дополнительно блокирует по IP."
+      ]
+    },
+    {
+      "id": "twitch",
+      "name": "Twitch",
+      "category": "media",
+      "icon": "twitch",
+      "builtin": false,
+      "confidence": "best-effort",
+      "description": "Twitch website, live streams (HLS/usher) and chat.",
+      "descriptionRu": "Сайт Twitch, прямые трансляции и чат.",
+      "domains": [
+        "twitch.tv",
+        "ttvnw.net",
+        "jtvnw.net",
+        "twitchcdn.net",
+        "twitchsvc.net",
+        "twitchapps.com",
+        "live-video.net",
+        "ext-twitch.tv"
+      ],
+      "ipRanges": [],
+      "requires": {},
+      "unexclude": [
+        "twitch.tv"
+      ],
+      "tips": [
+        "Since mid-2025 Twitch streams from Russia are reported capped at 720p; this is a Twitch-side limit that zapret cannot lift.",
+        "Some regions are affected only by IP/CDN (AWS, Cloudflare) blocks, so results vary by ISP."
+      ],
+      "tipsRu": [
+        "С середины 2025 года из России трансляции Twitch якобы ограничены 720p — это ограничение на стороне Twitch, zapret его не снимет.",
+        "В некоторых регионах проблема только в блокировке IP/CDN (AWS, Cloudflare), поэтому результат зависит от провайдера."
+      ]
+    },
+    {
+      "id": "instagram",
+      "name": "Instagram, Threads",
+      "category": "web",
+      "icon": "instagram",
+      "builtin": false,
+      "confidence": "best-effort",
+      "description": "Instagram and Threads websites, apps, API and media CDN.",
+      "descriptionRu": "Сайты, приложения, API и медиа-CDN Instagram и Threads.",
+      "domains": [
+        "instagram.com",
+        "cdninstagram.com",
+        "ig.me",
+        "instagr.am",
+        "fbcdn.net",
+        "threads.net",
+        "threads.com"
+      ],
+      "ipRanges": [],
+      "requires": {},
+      "unexclude": [],
+      "tips": [
+        "Instagram is blocked partly by IP; if the web opens but media/video fails, the CDN IPs may be blocked at your ISP.",
+        "fbcdn.net is shared with the Facebook preset."
+      ],
+      "tipsRu": [
+        "Instagram блокируется отчасти по IP; если сайт открывается, но фото/видео не грузятся, возможно, у провайдера заблокированы IP CDN.",
+        "Домен fbcdn.net общий с пресетом Facebook."
+      ]
+    },
+    {
+      "id": "facebook",
+      "name": "Facebook, Messenger",
+      "category": "web",
+      "icon": "facebook",
+      "builtin": false,
+      "confidence": "best-effort",
+      "description": "Facebook and Messenger websites, apps and media CDN.",
+      "descriptionRu": "Сайты, приложения и медиа-CDN Facebook и Messenger.",
+      "domains": [
+        "facebook.com",
+        "facebook.net",
+        "fb.com",
+        "fb.me",
+        "fb.watch",
+        "fbcdn.net",
+        "fbsbx.com",
+        "messenger.com",
+        "m.me"
+      ],
+      "ipRanges": [],
+      "requires": {},
+      "unexclude": [],
+      "tips": [
+        "Meta services are partly blocked by IP; results vary by ISP.",
+        "fbcdn.net is shared with the Instagram preset."
+      ],
+      "tipsRu": [
+        "Сервисы Meta частично блокируются по IP; результат зависит от провайдера.",
+        "Домен fbcdn.net общий с пресетом Instagram."
+      ]
+    },
+    {
+      "id": "linkedin",
+      "name": "LinkedIn",
+      "category": "web",
+      "icon": "linkedin",
+      "builtin": false,
+      "confidence": "verified",
+      "description": "LinkedIn website, app API and its CDN.",
+      "descriptionRu": "Сайт LinkedIn, API приложения и CDN.",
+      "domains": [
+        "linkedin.com",
+        "licdn.com",
+        "lnkd.in"
+      ],
+      "ipRanges": [],
+      "requires": {},
+      "unexclude": [],
+      "tips": [
+        "LinkedIn has been blocked in Russia since 2016; the site loads after bypass but some embedded trackers/widgets may still fail."
+      ],
+      "tipsRu": [
+        "LinkedIn заблокирован в России с 2016 года; после обхода сайт открывается, но часть встроенных виджетов может не грузиться."
+      ]
+    },
+    {
+      "id": "medium",
+      "name": "Medium",
+      "category": "web",
+      "icon": "medium",
+      "builtin": false,
+      "confidence": "verified",
+      "description": "Medium articles, images and publications on medium.com.",
+      "descriptionRu": "Статьи, изображения и публикации Medium на medium.com.",
+      "domains": [
+        "medium.com",
+        "medium.systems"
+      ],
+      "ipRanges": [],
+      "requires": {},
+      "unexclude": [],
+      "tips": [
+        "Publications on custom domains (e.g. blog.example.com hosted on Medium) are not covered; add them to your own hostlist."
+      ],
+      "tipsRu": [
+        "Публикации на собственных доменах (блоги на Medium с кастомным доменом) не охвачены — добавьте их в свой список вручную."
+      ]
+    },
+    {
+      "id": "soundcloud",
+      "name": "SoundCloud",
+      "category": "media",
+      "icon": "soundcloud",
+      "builtin": false,
+      "confidence": "verified",
+      "description": "SoundCloud website, API and audio CDN.",
+      "descriptionRu": "Сайт SoundCloud, API и аудио-CDN.",
+      "domains": [
+        "soundcloud.com",
+        "sndcdn.com",
+        "soundcloud.cloud"
+      ],
+      "ipRanges": [],
+      "requires": {},
+      "unexclude": [],
+      "tips": [
+        "Audio is delivered via CloudFront (sndcdn.com); if the site opens but tracks don't play, the CDN IPs may be blocked at your ISP."
+      ],
+      "tipsRu": [
+        "Аудио отдаётся через CloudFront (sndcdn.com); если сайт открывается, а треки не играют, возможно, у провайдера заблокированы IP CDN."
+      ]
+    },
+    {
+      "id": "patreon",
+      "name": "Patreon",
+      "category": "web",
+      "icon": "patreon",
+      "builtin": false,
+      "confidence": "verified",
+      "description": "Patreon website, API and creator content.",
+      "descriptionRu": "Сайт Patreon, API и контент авторов.",
+      "domains": [
+        "patreon.com",
+        "patreonusercontent.com",
+        "patreoncommunity.com"
+      ],
+      "ipRanges": [],
+      "requires": {},
+      "unexclude": [],
+      "tips": [
+        "Payments are handled by third-party processors; bypass only restores access to the site, not to payment methods."
+      ],
+      "tipsRu": [
+        "Платежи проходят через сторонние сервисы; обход восстанавливает только доступ к сайту, но не к способам оплаты."
+      ]
+    },
+    {
+      "id": "rutracker",
+      "name": "RuTracker, NNM-Club, Kinozal",
+      "category": "web",
+      "icon": "rutracker",
+      "builtin": false,
+      "confidence": "verified",
+      "description": "RuTracker, NNM-Club and Kinozal torrent trackers including mirrors and announce hosts.",
+      "descriptionRu": "Торрент-трекеры RuTracker, NNM-Club и Kinozal, включая зеркала и анонс-серверы.",
+      "domains": [
+        "rutracker.org",
+        "rutracker.net",
+        "rutracker.nl",
+        "rutracker.wiki",
+        "rutrk.org",
+        "maintracker.org",
+        "t-ru.org",
+        "nnmclub.to",
+        "nnm-club.me",
+        "nnm-club.name",
+        "kinozal.tv",
+        "kinozal.me",
+        "kinozal.guru"
+      ],
+      "ipRanges": [],
+      "requires": {},
+      "unexclude": [],
+      "tips": [
+        "Mirror domains change often; if your torrent client can't reach the tracker, add the new mirror or announce host to your own list.",
+        "Only tracker/site HTTPS traffic is covered, not the BitTorrent peer traffic itself."
+      ],
+      "tipsRu": [
+        "Зеркала часто меняются; если торрент-клиент не видит трекер, добавьте новое зеркало или анонс-хост в свой список.",
+        "Охвачен только HTTPS-трафик сайтов и трекеров, но не сам обмен данными между пирами BitTorrent."
+      ]
+    },
+    {
+      "id": "proton",
+      "name": "Proton",
+      "category": "web",
+      "icon": "proton",
+      "builtin": false,
+      "confidence": "best-effort",
+      "description": "Proton Mail, VPN, Drive, Pass and Calendar websites, APIs and apps.",
+      "descriptionRu": "Сайты, API и приложения Proton Mail, VPN, Drive, Pass и Calendar.",
+      "domains": [
+        "proton.me",
+        "protonmail.com",
+        "protonmail.ch",
+        "protonvpn.com",
+        "protonvpn.ch",
+        "pm.me",
+        "protonapps.com",
+        "protonstatus.com",
+        "protontech.ch"
+      ],
+      "ipRanges": [],
+      "requires": {},
+      "unexclude": [],
+      "tips": [
+        "Proton Mail and VPN are blocked in Russia partly by IP; the web login may open, while the VPN tunnel itself (WireGuard/OpenVPN) is not helped by this preset.",
+        "In Proton VPN enable Stealth/Smart protocol for the tunnel itself."
+      ],
+      "tipsRu": [
+        "Proton Mail и VPN в России блокируются отчасти по IP; веб-вход может открыться, а сам VPN-туннель (WireGuard/OpenVPN) этот пресет не ускорит.",
+        "Для самого туннеля в Proton VPN включите протокол Stealth/Smart."
+      ]
+    },
+    {
+      "id": "speedtest",
+      "name": "Speedtest by Ookla",
+      "category": "web",
+      "icon": "speedtest",
+      "builtin": false,
+      "confidence": "best-effort",
+      "description": "Speedtest by Ookla website, apps and test servers.",
+      "descriptionRu": "Сайт и приложения Speedtest by Ookla и серверы для тестов.",
+      "domains": [
+        "speedtest.net",
+        "ookla.com",
+        "ooklaserver.net",
+        "cdnst.net",
+        "speedtestcustom.com"
+      ],
+      "ipRanges": [],
+      "requires": {},
+      "unexclude": [],
+      "tips": [
+        "Roskomnadzor announced a block of Speedtest on 2025-07-30; test servers use ports like 8080 that zapret's default filters may not touch, so measurements can still fail."
+      ],
+      "tipsRu": [
+        "Роскомнадзор объявил о блокировке Speedtest 30.07.2025; серверы тестов используют порты вроде 8080, которых может не быть в фильтрах zapret по умолчанию, поэтому замер всё равно может не пройти."
+      ]
+    },
+    {
+      "id": "telegram",
+      "name": "Telegram",
+      "category": "chat",
+      "icon": "telegram",
+      "builtin": false,
+      "confidence": "best-effort",
+      "description": "Telegram messaging, web and media, plus published Telegram server IP ranges.",
+      "descriptionRu": "Сообщения, веб-версия и медиа Telegram, а также опубликованные IP-диапазоны серверов Telegram.",
+      "domains": [
+        "telegram.org",
+        "t.me",
+        "telegram.me",
+        "telegram.dog",
+        "telegra.ph",
+        "telesco.pe",
+        "tdesktop.com",
+        "cdn-telegram.org",
+        "telegram-cdn.org",
+        "tg.dev",
+        "tx.me",
+        "graph.org",
+        "usercontent.dev",
+        "comments.app",
+        "telega.one",
+        "quiz.directory"
+      ],
+      "ipRanges": [
+        "91.108.4.0/22",
+        "91.108.8.0/22",
+        "91.108.12.0/22",
+        "91.108.16.0/22",
+        "91.108.20.0/22",
+        "91.108.56.0/22",
+        "91.105.192.0/23",
+        "149.154.160.0/20",
+        "185.76.151.0/24",
+        "2001:67c:4e8::/48",
+        "2001:b28:f23c::/48",
+        "2001:b28:f23d::/48",
+        "2001:b28:f23f::/48",
+        "2a0a:f280::/32"
+      ],
+      "requires": {
+        "ipset": "loaded"
+      },
+      "unexclude": [],
+      "tips": [
+        "The Telegram app connects by IP (no hostname), so the IP ranges are what matters for messaging; domains cover web, t.me links and media.",
+        "Voice/video calls are restricted separately and may keep failing."
+      ],
+      "tipsRu": [
+        "Приложение Telegram подключается по IP (без имени хоста), поэтому для сообщений важны именно IP-диапазоны; домены нужны для веба, ссылок t.me и медиа.",
+        "Голосовые и видеозвонки ограничены отдельно и могут по-прежнему не работать."
+      ]
+    },
+    {
+      "id": "whatsapp",
+      "name": "WhatsApp",
+      "category": "chat",
+      "icon": "whatsapp",
+      "builtin": false,
+      "confidence": "best-effort",
+      "description": "WhatsApp messages, media and calls (web, desktop and mobile).",
+      "descriptionRu": "Сообщения, медиа и звонки WhatsApp (веб, десктоп и мобильное приложение).",
+      "domains": [
+        "whatsapp.com",
+        "whatsapp.net",
+        "wa.me",
+        "whatsapp.biz"
+      ],
+      "ipRanges": [],
+      "requires": {},
+      "unexclude": [],
+      "tips": [
+        "Russia restricted WhatsApp calls in Aug 2025 and reportedly blocked the service in Feb 2026; the block is partly by IP/DNS, so zapret may not fully restore it.",
+        "Calls use UDP to changing Meta servers and may keep failing."
+      ],
+      "tipsRu": [
+        "В России звонки WhatsApp ограничили в августе 2025, а сам сервис, по сообщениям, заблокировали в феврале 2026; блокировка частично по IP/DNS, поэтому zapret может помочь не полностью.",
+        "Звонки идут по UDP на меняющиеся серверы Meta и могут по-прежнему не работать."
+      ]
+    },
+    {
+      "id": "signal",
+      "name": "Signal",
+      "category": "chat",
+      "icon": "signal",
+      "builtin": false,
+      "confidence": "best-effort",
+      "description": "Signal messaging, attachments and calls signalling.",
+      "descriptionRu": "Сообщения, вложения и сигнализация звонков Signal.",
+      "domains": [
+        "signal.org",
+        "signal.me",
+        "signal.group",
+        "signal.link",
+        "signal.art",
+        "signal.tube",
+        "signalusers.org",
+        "whispersystems.org"
+      ],
+      "ipRanges": [],
+      "requires": {},
+      "unexclude": [],
+      "tips": [
+        "Signal has been blocked in Russia since Aug 2024; if the bypass is not enough, enable Signal's built-in censorship circumvention (Settings → Privacy → Advanced).",
+        "Calls rely on UDP to Signal relays and may still fail."
+      ],
+      "tipsRu": [
+        "Signal заблокирован в России с августа 2024; если обхода недостаточно, включите встроенный обход блокировок Signal (Настройки → Конфиденциальность → Дополнительно).",
+        "Звонки используют UDP через ретрансляторы Signal и могут не работать."
+      ]
+    },
+    {
+      "id": "viber",
+      "name": "Viber",
+      "category": "chat",
+      "icon": "viber",
+      "builtin": false,
+      "confidence": "best-effort",
+      "description": "Viber messaging, media and calls.",
+      "descriptionRu": "Сообщения, медиа и звонки Viber.",
+      "domains": [
+        "viber.com",
+        "viber.me",
+        "viber.co",
+        "vbcdn.com",
+        "vbcdn.net"
+      ],
+      "ipRanges": [],
+      "requires": {},
+      "unexclude": [],
+      "tips": [
+        "Viber has been blocked in Russia since Dec 2024, partly by IP; the app may use its own non-standard ports that hostlist-based bypass does not touch."
+      ],
+      "tipsRu": [
+        "Viber заблокирован в России с декабря 2024, частично по IP; приложение может использовать собственные нестандартные порты, на которые обход по спискам доменов не действует."
+      ]
+    },
+    {
+      "id": "snapchat",
+      "name": "Snapchat",
+      "category": "chat",
+      "icon": "snapchat",
+      "builtin": false,
+      "confidence": "best-effort",
+      "description": "Snapchat app, web and media CDN.",
+      "descriptionRu": "Приложение Snapchat, веб-версия и медиа-CDN.",
+      "domains": [
+        "snapchat.com",
+        "snap.com",
+        "sc-cdn.net",
+        "sc-gw.com",
+        "sc-static.net",
+        "snapkit.co",
+        "bitmoji.com"
+      ],
+      "ipRanges": [],
+      "requires": {},
+      "unexclude": [],
+      "tips": [
+        "Snapchat was blocked in Russia in Dec 2025; it is hosted on Google Cloud/AWS, so IP-based blocking may limit the effect."
+      ],
+      "tipsRu": [
+        "Snapchat заблокирован в России в декабре 2025; сервис размещён в Google Cloud/AWS, поэтому блокировка по IP может ограничить эффект."
+      ]
+    },
+    {
+      "id": "facetime",
+      "name": "FaceTime",
+      "category": "chat",
+      "icon": "facetime",
+      "builtin": false,
+      "confidence": "best-effort",
+      "description": "Apple FaceTime and iMessage registration (IDS) hosts only; Apple's main domains are not touched.",
+      "descriptionRu": "Только узлы регистрации и сигнализации FaceTime/iMessage (IDS) Apple; основные домены Apple не затрагиваются.",
+      "domains": [
+        "facetime.apple.com",
+        "ess.apple.com"
+      ],
+      "ipRanges": [],
+      "requires": {},
+      "unexclude": [],
+      "tips": [
+        "FaceTime was blocked in Russia in Dec 2025; media goes peer-to-peer or via Apple relays on UDP, so this preset may only fix signalling.",
+        "apple.com and Apple push (push.apple.com) are intentionally not included."
+      ],
+      "tipsRu": [
+        "FaceTime заблокирован в России в декабре 2025; медиа идёт напрямую или через ретрансляторы Apple по UDP, поэтому пресет может исправить только сигнализацию.",
+        "apple.com и push-сервер Apple (push.apple.com) намеренно не включены."
+      ]
+    },
+    {
       "id": "cs2",
       "name": "Counter-Strike 2 / CS:GO",
       "category": "game",
@@ -139,6 +652,7 @@
       "builtin": false,
       "confidence": "verified",
       "description": "Valve matchmaking relays (fetched live from Valve). Steam itself works without bypass and stays excluded.",
+      "descriptionRu": "Ретрансляторы Valve для подбора матчей. Steam работает без обхода и остаётся в исключениях.",
       "domains": [],
       "ipRanges": [],
       "dynamicIpSource": "valve-sdr:730",
@@ -148,6 +662,9 @@
       "unexclude": [],
       "tips": [
         "Relay IPs are refreshed from Valve each time the bypass starts."
+      ],
+      "tipsRu": [
+        "При каждом запуске обхода список адресов серверов обновляется из данных Valve."
       ]
     },
     {
@@ -158,6 +675,7 @@
       "builtin": false,
       "confidence": "best-effort",
       "description": "Launcher and login domains plus Game Filter with the full IP list for match traffic.",
+      "descriptionRu": "Домены лаунчера и входа в игру, а также игровой фильтр с полным списком IP для матчей.",
       "domains": [
         "pubg.com",
         "playbattlegrounds.com",
@@ -172,6 +690,9 @@
       "unexclude": [],
       "tips": [
         "If matches still drop, turn on “Game UDP to any server” in Settings."
+      ],
+      "tipsRu": [
+        "Если связь в матчах обрывается, включите в настройках «Игровой UDP для любых серверов»."
       ]
     },
     {
@@ -182,6 +703,7 @@
       "builtin": false,
       "confidence": "best-effort",
       "description": "Epic Online Services and match traffic to Amazon (AWS) servers.",
+      "descriptionRu": "Сервисы Epic Online Services и подключения к серверам Amazon (AWS) во время матчей.",
       "domains": [
         "fortnite.com",
         "epicgames.dev",
@@ -209,6 +731,7 @@
       "builtin": false,
       "confidence": "verified",
       "description": "Login (Pragma backend), Epic Online Services, EasyAntiCheat and Vivox voice, plus match traffic to Amazon (AWS) servers.",
+      "descriptionRu": "Вход через Pragma, сервисы Epic Online Services, EasyAntiCheat, голосовой чат Vivox и подключения к серверам Amazon (AWS) во время матчей.",
       "domains": [
         "pragmaengine.com",
         "firstlook.gg",
@@ -233,6 +756,225 @@
         "Works best with the ALT11 strategy (community-tested).",
         "Stuck on “Signing in”: domains are the fix. Kicked to menu when joining a match: try a FAKE TLS AUTO strategy, or another fake for Game UDP in Settings.",
         "Game UDP to any server can affect calls, torrents and UDP VPNs while on."
+      ],
+      "tipsRu": [
+        "По опыту игроков лучше всего работает ALT 11.",
+        "Если вход зависает, проверьте домены игры. Если при подключении к матчу вас возвращает в меню, попробуйте FAKE TLS AUTO или смените имитацию игрового UDP в настройках.",
+        "Обработка UDP для любых серверов может мешать звонкам, торрентам и VPN."
+      ]
+    },
+    {
+      "id": "roblox",
+      "name": "Roblox",
+      "category": "game",
+      "icon": "roblox",
+      "builtin": false,
+      "confidence": "best-effort",
+      "description": "Roblox client, website, API, CDN and game servers (UDP).",
+      "descriptionRu": "Клиент, сайт, API, CDN и игровые серверы (UDP) Roblox.",
+      "domains": [
+        "roblox.com",
+        "rbxcdn.com",
+        "rbxinfra.net",
+        "robloxlabs.com",
+        "robloxdev.com",
+        "rbx.com",
+        "rblx.com",
+        "roblox-api.arkoselabs.com"
+      ],
+      "ipRanges": [
+        "128.116.0.0/17",
+        "141.193.3.0/24",
+        "103.140.28.0/23",
+        "205.201.62.0/24",
+        "23.173.192.0/24",
+        "2620:135:6000::/40"
+      ],
+      "requires": {
+        "gameFilter": "udp",
+        "ipset": "loaded"
+      },
+      "unexclude": [],
+      "tips": [
+        "Roblox was blocked in Russia on 2025-12-03; gameplay uses dynamic UDP ports 49152-65535 to Roblox servers.",
+        "Roblox Studio and some clients may still fail; the Roblox anti-cheat can reject a modified network path (error 268)."
+      ],
+      "tipsRu": [
+        "Roblox заблокирован в России 03.12.2025; игра использует динамические UDP-порты 49152–65535 на серверы Roblox.",
+        "Roblox Studio и часть клиентов могут по-прежнему не работать; античит Roblox может отклонять изменённый сетевой путь (ошибка 268)."
+      ]
+    },
+    {
+      "id": "dota2",
+      "name": "Dota 2",
+      "category": "game",
+      "icon": "dota2",
+      "builtin": false,
+      "confidence": "best-effort",
+      "description": "Dota 2 matchmaking and game traffic over Steam Datagram Relay (UDP).",
+      "descriptionRu": "Подбор игры и игровой трафик Dota 2 через Steam Datagram Relay (UDP).",
+      "domains": [
+        "dota2.com"
+      ],
+      "ipRanges": [],
+      "requires": {
+        "gameFilter": "udp"
+      },
+      "unexclude": [],
+      "tips": [
+        "Steam domains stay excluded by default; this preset targets the SDR relay IPs of the game.",
+        "If matchmaking still fails, the problem is likely on Steam's own domains."
+      ],
+      "tipsRu": [
+        "Домены Steam по умолчанию остаются в исключениях; пресет работает через IP-адреса SDR-ретрансляторов игры.",
+        "Если поиск матча всё равно не работает, проблема, скорее всего, в доменах самого Steam."
+      ],
+      "dynamicIpSource": "valve-sdr:570"
+    },
+    {
+      "id": "deadlock",
+      "name": "Deadlock",
+      "category": "game",
+      "icon": "deadlock",
+      "builtin": false,
+      "confidence": "best-effort",
+      "description": "Deadlock (Valve) matchmaking and game traffic over Steam Datagram Relay (UDP).",
+      "descriptionRu": "Подбор игры и игровой трафик Deadlock (Valve) через Steam Datagram Relay (UDP).",
+      "domains": [
+        "playdeadlock.com"
+      ],
+      "ipRanges": [],
+      "requires": {
+        "gameFilter": "udp"
+      },
+      "unexclude": [],
+      "tips": [
+        "Steam domains stay excluded by default; this preset targets the SDR relay IPs of the game."
+      ],
+      "tipsRu": [
+        "Домены Steam по умолчанию остаются в исключениях; пресет работает через IP-адреса SDR-ретрансляторов игры."
+      ],
+      "dynamicIpSource": "valve-sdr:1422450"
+    },
+    {
+      "id": "rust",
+      "name": "Rust",
+      "category": "game",
+      "icon": "rust",
+      "builtin": false,
+      "confidence": "best-effort",
+      "description": "Facepunch's Rust: Facepunch services, Rust+ companion app and anti-cheat; game servers are community-hosted.",
+      "descriptionRu": "Rust от Facepunch: сервисы Facepunch, приложение Rust+ и античит; игровые серверы размещены сообществом.",
+      "domains": [
+        "facepunch.com",
+        "playrust.com",
+        "easyanticheat.net",
+        "easy.ac"
+      ],
+      "ipRanges": [],
+      "requires": {
+        "gameFilter": "all",
+        "ipset": "loaded",
+        "udpAnyIp": true
+      },
+      "unexclude": [],
+      "tips": [
+        "Rust servers are community-hosted on arbitrary IPs, so IP-set / any-IP mode is required.",
+        "The Rust+ companion uses companion-rust.facepunch.com (covered by facepunch.com).",
+        "Easy Anti-Cheat for Rust may also use Epic's EOS endpoints (epicgames.dev), which are excluded by default."
+      ],
+      "tipsRu": [
+        "Серверы Rust размещены сообществом на произвольных IP, поэтому нужен режим ipset / любой IP.",
+        "Rust+ использует companion-rust.facepunch.com (входит в facepunch.com).",
+        "Easy Anti-Cheat для Rust может обращаться и к EOS Epic (epicgames.dev), который по умолчанию в исключениях."
+      ]
+    },
+    {
+      "id": "warframe",
+      "name": "Warframe",
+      "category": "game",
+      "icon": "warframe",
+      "builtin": false,
+      "confidence": "best-effort",
+      "description": "Warframe launcher, content/API servers and P2P game traffic.",
+      "descriptionRu": "Лаунчер Warframe, серверы контента и API и P2P-трафик игры.",
+      "domains": [
+        "warframe.com",
+        "digitalextremes.com"
+      ],
+      "ipRanges": [],
+      "requires": {},
+      "unexclude": [],
+      "tips": [
+        "Official firewall guidance uses UDP 4950/4955 and TCP 6695-6699; there is no widely documented DPI block, so this is mainly for ISP-specific issues.",
+        "If matches disconnect, turn on “Game UDP to any server” in Settings."
+      ],
+      "tipsRu": [
+        "Официальные требования: UDP 4950/4955 и TCP 6695–6699; широко задокументированной DPI-блокировки нет, поэтому пресет нужен в основном при проблемах у конкретного провайдера.",
+        "Если в матчах рвётся связь, включите в настройках «Игровой UDP для любых серверов»."
+      ]
+    },
+    {
+      "id": "tarkov",
+      "name": "Escape from Tarkov",
+      "category": "game",
+      "icon": "tarkov",
+      "builtin": false,
+      "confidence": "best-effort",
+      "description": "Escape from Tarkov launcher, backend API, BattlEye and game servers (Battlestate Games).",
+      "descriptionRu": "Лаунчер Escape from Tarkov, серверный API, BattlEye и игровые серверы (Battlestate Games).",
+      "domains": [
+        "escapefromtarkov.com",
+        "tarkov.com",
+        "eft-store.com",
+        "battlestategames.com",
+        "battleye.com"
+      ],
+      "ipRanges": [],
+      "requires": {},
+      "unexclude": [],
+      "tips": [
+        "The backend sits behind Cloudflare; if the launcher logs in but raids fail to connect, raid servers on cloud IPs may need IP-based handling.",
+        "Errors 201/213/103003 are usually connectivity-related.",
+        "If matches disconnect, turn on “Game UDP to any server” in Settings."
+      ],
+      "tipsRu": [
+        "Бэкенд находится за Cloudflare; если лаунчер входит, но рейды не подключаются, серверам рейдов на облачных IP может понадобиться обработка по IP.",
+        "Ошибки 201/213/103003 обычно связаны с сетью.",
+        "Если в матчах рвётся связь, включите в настройках «Игровой UDP для любых серверов»."
+      ]
+    },
+    {
+      "id": "minecraft",
+      "name": "Minecraft",
+      "category": "game",
+      "icon": "minecraft",
+      "builtin": false,
+      "confidence": "best-effort",
+      "description": "Minecraft launcher, Mojang services, skins and the Hypixel website.",
+      "descriptionRu": "Лаунчер Minecraft, сервисы Mojang, скины и сайт Hypixel.",
+      "domains": [
+        "minecraft.net",
+        "minecraftservices.com",
+        "minecraft-services.net",
+        "mojang.com",
+        "hypixel.net"
+      ],
+      "ipRanges": [],
+      "requires": {
+        "gameFilter": "tcp",
+        "ipset": "loaded"
+      },
+      "unexclude": [
+        "minecraft.net"
+      ],
+      "tips": [
+        "Game servers are matched by IP: for a server like Hypixel, add its address with “Add address”.",
+        "Microsoft sign-in isn’t blocked and stays untouched."
+      ],
+      "tipsRu": [
+        "Игровые серверы определяются по IP: для сервера вроде Hypixel добавьте его адрес через «Добавить адрес».",
+        "Вход через Microsoft не блокируется и остаётся как есть."
       ]
     }
   ]

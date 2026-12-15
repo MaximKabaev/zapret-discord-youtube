@@ -4,7 +4,6 @@ use crate::model::*;
 use crate::{sys, util, Engine};
 use std::sync::atomic::Ordering;
 use std::sync::{Arc, Mutex};
-use std::time::Duration;
 
 #[derive(Debug, Clone)]
 pub struct Target {
@@ -42,18 +41,35 @@ pub enum Tok {
     Unsup,
 }
 
+#[cfg(windows)]
+const CURL: &str = "curl.exe";
+#[cfg(not(windows))]
+const CURL: &str = "curl";
+#[cfg(windows)]
+const NULL_DEV: &str = "NUL";
+#[cfg(not(windows))]
+const NULL_DEV: &str = "/dev/null";
+
 fn curl_check(url: &str, extra: &[&str], timeout: u32) -> Tok {
     let t = timeout.to_string();
     let ct = timeout.min(2).to_string();
-    let mut args: Vec<&str> = vec!["-q", "--noproxy", "*", "-I", "-s", "-m", &t, "--connect-timeout", &ct, "-o", "NUL", "-w", "%{http_code}", "--show-error"];
+    let mut args: Vec<&str> = vec!["-q", "--noproxy", "*", "-I", "-s", "-m", &t, "--connect-timeout", &ct, "-o", NULL_DEV, "-w", "%{http_code}", "--show-error"];
     args.extend_from_slice(extra);
     args.push(url);
-    let Ok(o) = sys::run_hidden("curl.exe", &args) else { return Tok::Err };
+    let Ok(o) = sys::run_hidden(CURL, &args) else { return Tok::Err };
     let err = util::decode(&o.stderr).to_ascii_lowercase();
     if ["could not resolve host", "certificate", "self signed", "self-signed", "unable to get local issuer"].iter().any(|s| err.contains(s)) {
         return Tok::Err;
     }
     let code = o.status.code().unwrap_or(-1);
+    // macOS: exit 4 = this curl build lacks the option. A reset during the handshake (also exit 35)
+    // is the provider blocking the site, not a missing TLS version.
+    #[cfg(target_os = "macos")]
+    if code == 4 {
+        return Tok::Unsup;
+    } else if code == 35 && ["reset", "syscall"].iter().any(|s| err.contains(s)) {
+        return Tok::Err;
+    }
     if code == 35 || ["does not support", "not supported", "unsupported", "unrecognized option", "unknown option"].iter().any(|s| err.contains(s)) {
         return Tok::Unsup;
     }
@@ -64,7 +80,45 @@ fn curl_check(url: &str, extra: &[&str], timeout: u32) -> Tok {
     }
 }
 
-const TESTS: [&[&str]; 3] = [&["--http1.1"], &["--tlsv1.2", "--tls-max", "1.2"], &["--tlsv1.3", "--tls-max", "1.3"]];
+#[cfg(not(target_os = "macos"))]
+const TESTS: &[&[&str]] = &[&["--http1.1"], &["--tlsv1.2", "--tls-max", "1.2"], &["--tlsv1.3", "--tls-max", "1.3"]];
+/// Apple's curl can't do TLS 1.3; `tls13_check` covers it.
+#[cfg(target_os = "macos")]
+const TESTS: &[&[&str]] = &[&["--http1.1"], &["--tlsv1.2", "--tls-max", "1.2"]];
+
+/// HEAD request over TLS 1.3 only. Any HTTP answer counts as reachable, like curl.
+#[cfg(not(windows))]
+#[cfg_attr(not(target_os = "macos"), allow(dead_code))]
+fn tls13_check(url: &str, timeout: u32) -> Tok {
+    use std::time::Duration;
+    #[allow(deprecated)] // no post-quantum key exchange: fine for a reachability check
+    let provider = Arc::new(rustls::crypto::ring::default_provider());
+    let Ok(b) = rustls::ClientConfig::builder_with_provider(provider).with_protocol_versions(&[&rustls::version::TLS13]) else {
+        return Tok::Unsup;
+    };
+    let roots = rustls::RootCertStore { roots: webpki_roots::TLS_SERVER_ROOTS.to_vec() };
+    let cfg = b.with_root_certificates(roots).with_no_client_auth();
+    let agent = ureq::AgentBuilder::new()
+        .tls_config(Arc::new(cfg))
+        .try_proxy_from_env(false)
+        .redirects(0)
+        .timeout_connect(Duration::from_secs(timeout.min(2).into()))
+        .timeout(Duration::from_secs(timeout.into()))
+        .build();
+    match agent.head(url).call() {
+        Ok(_) | Err(ureq::Error::Status(..)) => Tok::Ok,
+        Err(e) if e.to_string().contains("ProtocolVersion") => Tok::Unsup,
+        Err(_) => Tok::Err,
+    }
+}
+
+fn check_url(url: &str, timeout: u32) -> Vec<Tok> {
+    #[allow(unused_mut)]
+    let mut toks: Vec<Tok> = TESTS.iter().map(|x| curl_check(url, x, timeout)).collect();
+    #[cfg(target_os = "macos")]
+    toks.push(tls13_check(url, timeout));
+    toks
+}
 
 /// Run all checks for the targets in parallel. Returns (group, tokens) per target.
 fn check_targets(targets: &[Target], timeout: u32, cancel: &std::sync::atomic::AtomicBool) -> Vec<(String, Vec<Tok>)> {
@@ -79,7 +133,7 @@ fn check_targets(targets: &[Target], timeout: u32, cancel: &std::sync::atomic::A
                     break;
                 }
                 let Some(t) = q.lock().unwrap().pop() else { break };
-                let toks: Vec<Tok> = TESTS.iter().map(|x| curl_check(&t.url, x, timeout)).collect();
+                let toks = check_url(&t.url, timeout);
                 r.lock().unwrap().push((t.group.clone(), toks));
             });
         }
@@ -171,17 +225,7 @@ fn run(e: &Arc<Engine>, opts: &TestRunOptions) -> Result<(), String> {
         return Err("No strategies to test".into());
     }
     // Remember what was running so we can put it back.
-    let service_was_running = sys::service_state(sys::SERVICE_NAME) == ServiceState::Running;
-    let manual_prev = e.manual.lock().unwrap().as_ref().map(|m| m.strategy.clone());
-    if let Some(mut m) = e.manual.lock().unwrap().take() {
-        let _ = m.child.kill();
-        let _ = m.child.wait();
-    }
-    if service_was_running {
-        e.log(LogLevel::Info, LogSource::App, "Pausing the zapret service while testing");
-        sys::stop_service(sys::SERVICE_NAME, 10000)?;
-    }
-    sys::kill_winws();
+    let restore = e.tests_begin()?;
 
     {
         let mut p = e.test.lock().unwrap();
@@ -213,7 +257,6 @@ fn run(e: &Arc<Engine>, opts: &TestRunOptions) -> Result<(), String> {
         drop(p);
         e.emit("test-progress", &snap);
     }
-    sys::kill_winws();
 
     // Ranking (best first; ties keep menu order)
     let mut ranked: Vec<&StrategyTestResult> = results.iter().filter(|r| r.verdict != Verdict::DidNotStart).collect();
@@ -236,49 +279,22 @@ fn run(e: &Arc<Engine>, opts: &TestRunOptions) -> Result<(), String> {
         e.log(LogLevel::Info, LogSource::App, format!("Best strategy: {best}"));
     }
 
-    // Restore
-    if service_was_running {
-        if let Err(err) = sys::start_service(sys::SERVICE_NAME) {
-            e.log(LogLevel::Warn, LogSource::Service, format!("Couldn't resume the service: {err}"));
-        }
-    } else if let Some(s) = manual_prev {
-        let _ = e.start_manual(&s);
-    }
+    e.tests_end(restore);
     Ok(())
 }
 
 fn test_one(e: &Arc<Engine>, id: &str, targets: &[Target]) -> StrategyTestResult {
-    sys::kill_winws();
-    let args = match e.effective_args(id, true) {
-        Ok(a) => a,
+    match e.test_activate(id) {
         Err(err) => {
-            e.log(LogLevel::Warn, LogSource::App, err);
-            return did_not_start(id);
+            e.log(LogLevel::Warn, LogSource::Winws, format!("{id} didn't start: {err}"));
+            did_not_start(id)
         }
-    };
-    let mut child = match sys::spawn_winws(&e.bin_dir(), &args) {
-        Ok(c) => c,
-        Err(err) => {
-            e.log(LogLevel::Warn, LogSource::Winws, format!("{id}: {err}"));
-            return did_not_start(id);
+        Ok(run) => {
+            let per = check_targets(targets, 4, &e.test_cancel);
+            e.test_deactivate(run);
+            summarize(id, &per)
         }
-    };
-    std::thread::sleep(Duration::from_millis(1500));
-    if let Ok(Some(_)) = child.try_wait() {
-        let mut s = String::new();
-        if let Some(mut out) = child.stderr.take() {
-            use std::io::Read;
-            let _ = out.read_to_string(&mut s);
-        }
-        e.log(LogLevel::Warn, LogSource::Winws, format!("{id} didn't start: {}", s.trim()));
-        return did_not_start(id);
     }
-    let per = check_targets(targets, 4, &e.test_cancel);
-    let _ = child.kill();
-    let _ = child.wait();
-    sys::kill_winws();
-    std::thread::sleep(Duration::from_millis(300));
-    summarize(id, &per)
 }
 
 fn did_not_start(id: &str) -> StrategyTestResult {
@@ -300,6 +316,14 @@ mod tests {
         assert!(v.len() >= 8);
         assert!(v.iter().any(|x| x.group == "Discord" && x.url == "https://discord.com"));
         assert!(v.iter().all(|x| x.url.starts_with("http")));
+    }
+
+    /// Needs internet: `cargo test -- --ignored reachable_site`.
+    #[test]
+    #[ignore]
+    fn reachable_site_passes_every_check() {
+        let toks = check_url("https://www.gstatic.com", 8);
+        assert_eq!(toks, vec![Tok::Ok; 3]);
     }
 
     #[test]

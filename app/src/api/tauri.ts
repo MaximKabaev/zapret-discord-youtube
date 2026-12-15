@@ -40,6 +40,7 @@ export const tauriApi: ZapretApi = {
   checkHosts: () => invoke("check_hosts"),
   applyHosts: () => invoke("apply_hosts"),
   getLogs: () => invoke("get_logs"),
+  uninstallEngine: () => invoke("uninstall_engine"),
   openExternal: (url) => invoke("open_external", { url }),
   openFolder: (which) => invoke("open_folder", { which }),
 };

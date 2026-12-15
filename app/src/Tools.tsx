@@ -100,11 +100,15 @@ export default function Tools({
                       text: [
                         c.title,
                         c.detail,
-                        c.fixLabel,
-                        t(
-                          "Исправление может изменить настройки Windows или удалить конфликтующие службы.",
-                          "This fix may change Windows settings or remove conflicting services.",
-                        ),
+                        status.platform === "macos"
+                          ? t(
+                              "Движок попробует устранить обнаруженные проблемы на этом Mac.",
+                              "The engine will try to repair the issues found on this Mac.",
+                            )
+                          : t(
+                              "Исправление может изменить настройки Windows или удалить конфликтующие службы.",
+                              "This fix may change Windows settings or remove conflicting services.",
+                            ),
                       ]
                         .filter(Boolean)
                         .join(" · "),
@@ -113,7 +117,9 @@ export default function Tools({
                     })
                   }
                 >
-                  {c.fixLabel || t("Исправить", "Fix")}
+                  {c.fixId === "repair"
+                    ? t("Исправить", "Repair")
+                    : c.fixLabel || t("Исправить", "Fix")}
                 </button>
               )}
             </div>
@@ -148,7 +154,11 @@ export default function Tools({
         {modal}
         <section className="panel">
           <Row
-            title={"Zapret · " + status.zapretVersion}
+            title={
+              t("Версия приложения", "App version") +
+              " · " +
+              (update?.current ?? status.appVersion)
+            }
             hint={
               update?.error ??
               (update?.hasUpdate
@@ -246,6 +256,9 @@ export default function Tools({
             </button>
           </Row>
         </section>
+        <small className="engine-version">
+          {t("Версия движка", "Engine version")} · {status.zapretVersion}
+        </small>
       </>
     );
   return (

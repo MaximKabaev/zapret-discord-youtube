@@ -153,7 +153,27 @@ async fn apply_hosts(e: E<'_>) -> R<HostsInfo> {
 }
 #[tauri::command]
 async fn get_logs(e: E<'_>) -> R<Vec<LogLine>> {
+    #[cfg(target_os = "macos")]
+    {
+        // The engine daemon keeps its own log; show its recent lines too.
+        return blocking(&e, |e| {
+            let mut v = e.get_logs();
+            let ts = v.last().map(|l| l.ts.clone()).unwrap_or_default();
+            v.extend(e.engine_logs(300).into_iter().map(|text| LogLine { ts: ts.clone(), level: LogLevel::Info, source: LogSource::Winws, text }));
+            Ok(v)
+        })
+        .await;
+    }
+    #[cfg(not(target_os = "macos"))]
     Ok(e.get_logs())
+}
+/// macOS: remove the engine daemon from this Mac. Windows: Turn off already removes the service.
+#[tauri::command]
+async fn uninstall_engine(e: E<'_>) -> R<Status> {
+    #[cfg(target_os = "macos")]
+    return blocking(&e, |e| e.uninstall_engine()).await;
+    #[cfg(not(target_os = "macos"))]
+    blocking(&e, |e| e.turn_off()).await
 }
 #[tauri::command]
 async fn open_external(url: String) -> R<()> {
@@ -231,11 +251,19 @@ pub fn run() {
         .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| show_main(app)))
         .plugin(tauri_plugin_opener::init())
         .setup(move |app| {
-            let exe_dir = std::env::current_exe()?.parent().map(|p| p.to_path_buf()).unwrap_or_default();
-            let root = zapret_core::find_root(&exe_dir).unwrap_or(exe_dir);
+            #[cfg(not(target_os = "macos"))]
+            let (root, res) = {
+                let exe_dir = std::env::current_exe()?.parent().map(|p| p.to_path_buf()).unwrap_or_default();
+                let root = zapret_core::find_root(&exe_dir).unwrap_or(exe_dir);
+                (root.clone(), root)
+            };
+            // macOS: the engine ships in the bundle; the app keeps its state in Application Support.
+            #[cfg(target_os = "macos")]
+            let (root, res) = (zapret_core::default_root(), app.path().resource_dir()?.join("zapret-mac"));
             let handle = app.handle().clone();
-            let engine = Engine::new(
+            let engine = Engine::new_with_resources(
                 root,
+                res,
                 include_str!("../../presets.json"),
                 &app.package_info().version.to_string(),
                 Box::new(move |ev, payload| {
@@ -277,8 +305,15 @@ pub fn run() {
             get_test_progress, get_settings, update_settings, get_fakes, set_fake, list_presets, set_preset_enabled,
             get_custom_entries, parse_entries, add_entries, remove_entry, list_processes, start_learn, stop_learn,
             get_learn_progress, run_diagnostics, apply_fix, clear_discord_cache, check_updates, update_ipset_list,
-            check_hosts, apply_hosts, get_logs, open_external, open_folder
+            check_hosts, apply_hosts, get_logs, open_external, open_folder, uninstall_engine
         ])
-        .run(tauri::generate_context!())
-        .expect("error while running Zapret");
+        .build(tauri::generate_context!())
+        .expect("error while running Zapret")
+        .run(|_app, _ev| {
+            // macOS: clicking the Dock icon brings the window back after "close to tray".
+            #[cfg(target_os = "macos")]
+            if let tauri::RunEvent::Reopen { .. } = _ev {
+                show_main(_app);
+            }
+        });
 }

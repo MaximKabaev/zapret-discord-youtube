@@ -1,5 +1,12 @@
 import { useEffect, useState } from "react";
-import { Plus, ScanLine, Trash2, ChevronRight } from "lucide-react";
+import {
+  Plus,
+  ScanLine,
+  Trash2,
+  ChevronRight,
+  Search,
+  Info,
+} from "lucide-react";
 import {
   api,
   events,
@@ -11,24 +18,12 @@ import {
   type RunningProcess,
 } from "./api";
 import { Row, Modal, Logo, Toggle, type Run, type T } from "./ui";
-const tips: Record<string, string[]> = {
-  cs2: [
-    "При каждом запуске обхода список адресов серверов обновляется из данных Valve.",
-  ],
-  pubg: [
-    "Если связь в матчах обрывается, включите в настройках «Игровой UDP для любых серверов».",
-  ],
-  wardogs: [
-    "По опыту игроков лучше всего работает ALT 11.",
-    "Если вход зависает, проверьте домены игры. Если при подключении к матчу вас возвращает в меню, попробуйте FAKE TLS AUTO или смените имитацию игрового UDP в настройках.",
-    "Обработка UDP для любых серверов может мешать звонкам, торрентам и VPN.",
-  ],
-};
 type List = "bypass" | "exclude";
 export default function Apps({
   t,
   run,
   presets,
+  mac,
   entries,
   refresh,
   update,
@@ -37,12 +32,14 @@ export default function Apps({
   t: T;
   run: Run;
   presets: Preset[];
+  mac: boolean;
   entries: CustomEntries;
   refresh: () => Promise<void>;
   update: (p: Preset[], s: Settings) => void;
   setEntries: (e: CustomEntries) => void;
 }) {
-  const [dialog, show] = useState<"add" | "learn" | Preset>(),
+  const [search, setSearch] = useState(""),
+    [dialog, show] = useState<"add" | "learn" | Preset>(),
     [raw, R] = useState(""),
     [parsed, V] = useState<ParsedEntry[]>([]),
     [selected, S] = useState<string[]>([]),
@@ -89,7 +86,6 @@ export default function Apps({
       t("Адреса добавлены", "Addresses added"),
     );
   const p = typeof dialog === "object" ? dialog : null,
-    game = p?.category === "game",
     requirements = p?.requires;
   const choices =
     dialog === "learn" && learn ? [...learn.domains, ...learn.ips] : parsed;
@@ -97,9 +93,45 @@ export default function Apps({
     learnLabel = t("Из приложения", "Learn from app");
   const listName = (l: List) =>
     l === "bypass" ? t("Обход", "Bypass") : t("Исключения", "Exclusions");
+  const query = search.trim().toLowerCase();
+  const matches = presets.filter(
+    (p) =>
+      p.name.toLowerCase().includes(query) ||
+      p.domains.some((domain) => domain.toLowerCase().includes(query)) ||
+      (p.builtin && (p.id + ".com").includes(query)),
+  );
+  const groups = [
+    { title: t("Сервисы", "Services"), categories: ["media", "web", "dev"] },
+    {
+      title: t("Соцсети и мессенджеры", "Social & messaging"),
+      categories: ["chat"],
+    },
+    { title: t("Игры", "Games"), categories: ["game"] },
+  ];
+  const placeholder = t(
+    "Поиск по названию или домену",
+    "Search by name or domain",
+  );
+  const confidenceHint = t(
+    "Результат зависит от провайдера. Если он блокирует IP-адреса, обход может не помочь.",
+    "Results depend on your provider. Bypass may not help if IP addresses are blocked.",
+  );
   return (
     <>
-      <div className="line">
+      <div className="line apps-toolbar">
+        <label className="grow search">
+          <Search aria-hidden />
+          <input
+            type="search"
+            aria-label={placeholder}
+            placeholder={placeholder}
+            value={search}
+            onChange={(event) => {
+              setSearch(event.target.value);
+              event.currentTarget.closest("main")?.scrollTo(0, 0);
+            }}
+          />
+        </label>
         <button id="add" className="primary" onClick={() => show("add")}>
           <Plus />
           {addLabel}
@@ -109,19 +141,36 @@ export default function Apps({
           {learnLabel}
         </button>
       </div>
-      {(["web", "game"] as const).map((group) => (
-        <div key={group}>
-          <h3>
-            {group === "game" ? t("Игры", "Games") : t("Сервисы", "Services")}
-          </h3>
-          <div className="grid">
-            {presets
-              .filter((p) => (p.category === "game") === (group === "game"))
-              .map((p) => (
+      {!matches.length && (
+        <p className="empty-search" role="status">
+          {t(
+            "Ничего не найдено. Попробуйте другое название или домен.",
+            "No matches. Try another name or domain.",
+          )}
+        </p>
+      )}
+      {groups.map(({ title, categories }) => {
+        const items = matches.filter((p) => categories.includes(p.category));
+        if (!items.length) return null;
+        return (
+          <section key={title}>
+            <h3>
+              {title} <span className="group-count">{items.length}</span>
+            </h3>
+            <div className="grid">
+              {items.map((p) => (
                 <div className="panel preset" key={p.id}>
                   <button className="link grow" onClick={() => show(p)}>
                     <Logo {...p} />
-                    <strong>{p.name}</strong>
+                    <span className="preset-name">
+                      <strong>{p.name}</strong>
+                      {p.confidence === "best-effort" && (
+                        <small title={confidenceHint} className="confidence">
+                          <Info aria-hidden />
+                          {t("Может не сработать", "May not work")}
+                        </small>
+                      )}
+                    </span>
                     <ChevronRight />
                   </button>
                   {p.builtin ? (
@@ -131,7 +180,10 @@ export default function Apps({
                       name={p.name}
                       on={p.enabled}
                       set={() =>
-                        p.category === "game" && !p.enabled
+                        !p.enabled &&
+                        (p.category === "game" ||
+                          p.requires.ipset ||
+                          p.unexclude.length)
                           ? show(p)
                           : enable(p)
                       }
@@ -139,9 +191,10 @@ export default function Apps({
                   )}
                 </div>
               ))}
-          </div>
-        </div>
-      ))}
+            </div>
+          </section>
+        );
+      })}
       <h3>{t("Мои адреса", "My addresses")}</h3>
       <section className="panel">
         {!Object.values(entries).some((v) => v.length) && (
@@ -193,20 +246,35 @@ export default function Apps({
       )}
       {p && (
         <Modal title={p.name} t={t} close={close}>
-          {game && !p.enabled && (
+          <p>{t(p.descriptionRu ?? p.description, p.description)}</p>
+          {p.confidence === "best-effort" && (
+            <small className="confidence">
+              <Info aria-hidden />
+              {confidenceHint}
+            </small>
+          )}
+          {!p.enabled && requirements?.ipset && !requirements.gameFilter && (
+            <p>
+              {t(
+                "Будет включён полный список IP.",
+                "This will enable the full IP list.",
+              )}
+            </p>
+          )}
+          {requirements?.gameFilter && !p.enabled && (
             <p>
               {t(
                 "Для игры включим игровой фильтр",
                 "This game will enable the game filter",
               )}{" "}
               (
-              {requirements?.gameFilter === "all"
+              {requirements.gameFilter === "all"
                 ? "TCP + UDP"
-                : requirements?.gameFilter?.toUpperCase()}
+                : requirements.gameFilter.toUpperCase()}
               )
-              {requirements?.ipset &&
+              {requirements.ipset &&
                 t(", полный список IP", ", the full IP list")}
-              {requirements?.udpAnyIp &&
+              {requirements.udpAnyIp &&
                 t(
                   " и игровой UDP для любых серверов",
                   " and game UDP for any server",
@@ -220,9 +288,11 @@ export default function Apps({
               {p.unexclude.join(", ")}
             </p>
           )}
-          {p.tips.map((tip, i) => (
-            <p key={tip}>{t(tips[p.id]?.[i] ?? tip, tip)}</p>
-          ))}
+          {p.tips.map((tip, i) => {
+            // The second WARDOGS tip refers to the Windows-only fake packet setting.
+            if (mac && p.id === "wardogs" && i === 1) return null;
+            return <p key={tip}>{t(p.tipsRu[i] ?? tip, tip)}</p>;
+          })}
           {p.builtin && (
             <p>
               {t(
@@ -311,10 +381,15 @@ export default function Apps({
           ) : !learn ? (
             <>
               <p>
-                {t(
-                  "Выберите процесс и пользуйтесь приложением, пока мы собираем адреса его подключений.",
-                  "Choose a process and use the app while we collect connection addresses.",
-                )}
+                {mac
+                  ? t(
+                      "Выберите процесс и пользуйтесь приложением. На Mac можно собрать только IP-адреса.",
+                      "Choose a process and use the app. On Mac, only IP addresses can be collected.",
+                    )
+                  : t(
+                      "Выберите процесс и пользуйтесь приложением, пока мы собираем адреса его подключений.",
+                      "Choose a process and use the app while we collect connection addresses.",
+                    )}
               </p>
               <select
                 aria-label={t("Процесс", "Process")}
