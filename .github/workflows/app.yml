@@ -1,0 +1,48 @@
+name: App
+
+on:
+  push:
+    paths: ["app/**", ".github/workflows/app.yml"]
+  pull_request:
+    paths: ["app/**"]
+  workflow_dispatch:
+
+jobs:
+  core-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Core unit tests (parses the real general*.bat files)
+        working-directory: app/core
+        run: cargo test
+
+  build-windows:
+    runs-on: windows-latest
+    needs: core-tests
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: actions/setup-node@v4
+        with:
+          node-version: lts/*
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: app/src-tauri
+      - name: Install UI dependencies
+        working-directory: app
+        run: npm ci
+      - name: Build zapret.exe
+        working-directory: app
+        run: npx tauri build --no-bundle
+      - name: Portable bundle (upstream files + zapret.exe)
+        shell: bash
+        run: |
+          mkdir -p out/zapret
+          cp -r bin lua lists utils out/zapret/
+          cp *.bat out/zapret/
+          cp app/src-tauri/target/release/zapret.exe out/zapret/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: zapret-app-windows
+          path: out/zapret
