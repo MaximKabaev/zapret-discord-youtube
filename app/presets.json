@@ -1,0 +1,239 @@
+{
+  "$comment": "App presets. Shared by the Rust backend (include_str!) and the UI mock. Domains go to lists/list-general-user.txt, ipRanges to lists/ipset-all.txt, each inside a managed '# >>> zapret-app' block. 'builtin' presets are already covered by the upstream lists and are always on.",
+  "presets": [
+    {
+      "id": "youtube",
+      "name": "YouTube",
+      "category": "media",
+      "icon": "youtube",
+      "builtin": true,
+      "confidence": "verified",
+      "description": "Covered by the built-in YouTube profile (lists/list-google.txt).",
+      "domains": [],
+      "ipRanges": [],
+      "requires": {},
+      "unexclude": [],
+      "tips": []
+    },
+    {
+      "id": "discord",
+      "name": "Discord",
+      "category": "chat",
+      "icon": "discord",
+      "builtin": true,
+      "confidence": "verified",
+      "description": "Covered by the built-in Discord, Discord Voice and Discord Media profiles.",
+      "domains": [],
+      "ipRanges": [],
+      "requires": {},
+      "unexclude": [],
+      "tips": []
+    },
+    {
+      "id": "cloudflare",
+      "name": "Cloudflare",
+      "category": "web",
+      "icon": "cloudflare",
+      "builtin": false,
+      "confidence": "verified",
+      "description": "Cloudflare's own sites plus its published IP ranges, so sites behind Cloudflare open too.",
+      "domains": [
+        "cloudflare.com",
+        "cloudflare.net",
+        "workers.dev",
+        "pages.dev",
+        "trycloudflare.com",
+        "one.one.one.one"
+      ],
+      "ipRanges": [
+        "173.245.48.0/20",
+        "103.21.244.0/22",
+        "103.22.200.0/22",
+        "103.31.4.0/22",
+        "141.101.64.0/18",
+        "108.162.192.0/18",
+        "190.93.240.0/20",
+        "188.114.96.0/20",
+        "197.234.240.0/22",
+        "198.41.128.0/17",
+        "162.158.0.0/15",
+        "104.16.0.0/13",
+        "104.24.0.0/14",
+        "172.64.0.0/13",
+        "131.0.72.0/22"
+      ],
+      "requires": {},
+      "unexclude": [],
+      "tips": []
+    },
+    {
+      "id": "github",
+      "name": "GitHub",
+      "category": "dev",
+      "icon": "github",
+      "builtin": false,
+      "confidence": "verified",
+      "description": "Website, raw files, releases, Copilot and the container registry.",
+      "domains": [
+        "github.com",
+        "githubusercontent.com",
+        "githubassets.com",
+        "github.io",
+        "github.dev",
+        "githubcopilot.com",
+        "githubapp.com",
+        "github.blog",
+        "githubstatus.com",
+        "ghcr.io"
+      ],
+      "ipRanges": [],
+      "requires": {},
+      "unexclude": [],
+      "tips": []
+    },
+    {
+      "id": "tailscale",
+      "name": "Tailscale",
+      "category": "dev",
+      "icon": "tailscale",
+      "builtin": false,
+      "confidence": "verified",
+      "description": "Login, coordination server and DERP relays. Direct WireGuard (UDP) links between your devices are not affected.",
+      "domains": [
+        "tailscale.com",
+        "tailscale.io",
+        "tailscale.net",
+        "ts.net"
+      ],
+      "ipRanges": [],
+      "requires": {},
+      "unexclude": [],
+      "tips": []
+    },
+    {
+      "id": "t3code",
+      "name": "T3 Code + Connect",
+      "category": "dev",
+      "icon": "t3code",
+      "builtin": false,
+      "confidence": "verified",
+      "description": "T3 Code app, sign-in, T3 Connect relay and the Cloudflare tunnels it uses. AI providers that block by region can't be fixed with zapret.",
+      "domains": [
+        "t3.codes",
+        "t3coderelay.com",
+        "t3.sh",
+        "argotunnel.com",
+        "cftunnel.com",
+        "cfargotunnel.com"
+      ],
+      "ipRanges": [],
+      "requires": {},
+      "unexclude": [],
+      "tips": []
+    },
+    {
+      "id": "cs2",
+      "name": "Counter-Strike 2 / CS:GO",
+      "category": "game",
+      "icon": "counterstrike",
+      "builtin": false,
+      "confidence": "verified",
+      "description": "Valve matchmaking relays (fetched live from Valve). Steam itself works without bypass and stays excluded.",
+      "domains": [],
+      "ipRanges": [],
+      "dynamicIpSource": "valve-sdr:730",
+      "requires": {
+        "gameFilter": "udp"
+      },
+      "unexclude": [],
+      "tips": [
+        "Relay IPs are refreshed from Valve each time the bypass starts."
+      ]
+    },
+    {
+      "id": "pubg",
+      "name": "PUBG: Battlegrounds",
+      "category": "game",
+      "icon": "pubg",
+      "builtin": false,
+      "confidence": "best-effort",
+      "description": "Launcher and login domains plus Game Filter with the full IP list for match traffic.",
+      "domains": [
+        "pubg.com",
+        "playbattlegrounds.com",
+        "krafton.com",
+        "pubgesports.com"
+      ],
+      "ipRanges": [],
+      "requires": {
+        "gameFilter": "all",
+        "ipset": "loaded"
+      },
+      "unexclude": [],
+      "tips": [
+        "If matches still drop, turn on “Game UDP to any server” in Settings."
+      ]
+    },
+    {
+      "id": "fortnite",
+      "name": "Fortnite",
+      "category": "game",
+      "icon": "fortnite",
+      "builtin": false,
+      "confidence": "best-effort",
+      "description": "Epic Online Services and match traffic to Amazon (AWS) servers.",
+      "domains": [
+        "fortnite.com",
+        "epicgames.dev",
+        "ol.epicgames.com",
+        "on.epicgames.com",
+        "easyanticheat.net"
+      ],
+      "ipRanges": [],
+      "requires": {
+        "gameFilter": "all",
+        "ipset": "loaded",
+        "udpAnyIp": true
+      },
+      "unexclude": [
+        "epicgames.dev",
+        "epicgames.com"
+      ],
+      "tips": []
+    },
+    {
+      "id": "wardogs",
+      "name": "WARDOGS",
+      "category": "game",
+      "icon": "wardogs",
+      "builtin": false,
+      "confidence": "verified",
+      "description": "Login (Pragma backend), Epic Online Services, EasyAntiCheat and Vivox voice, plus match traffic to Amazon (AWS) servers.",
+      "domains": [
+        "pragmaengine.com",
+        "firstlook.gg",
+        "wardogs.com",
+        "epicgames.dev",
+        "ol.epicgames.com",
+        "on.epicgames.com",
+        "easyanticheat.net",
+        "vivox.com"
+      ],
+      "ipRanges": [],
+      "requires": {
+        "gameFilter": "all",
+        "ipset": "loaded",
+        "udpAnyIp": true
+      },
+      "unexclude": [
+        "epicgames.dev",
+        "epicgames.com"
+      ],
+      "tips": [
+        "Works best with the ALT11 strategy (community-tested).",
+        "Stuck on “Signing in”: domains are the fix. Kicked to menu when joining a match: try a FAKE TLS AUTO strategy, or another fake for Game UDP in Settings.",
+        "Game UDP to any server can affect calls, torrents and UDP VPNs while on."
+      ]
+    }
+  ]
+}

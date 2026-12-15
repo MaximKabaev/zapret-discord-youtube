@@ -1,0 +1,7 @@
+# Zapret desktop UI
+
+- App.tsx owns navigation, service status, saved strategy, test results and pending changes. Apps.tsx covers presets, tips, exclusions, pasted entries and process learning. Preferences.tsx and Tools.tsx cover configuration, diagnostics, maintenance and logs. ui.tsx provides shared controls, icons and bilingual labels.
+- Browser mode uses the in-memory mock with ALT 11 selected and bypass off. Add `?lang=en` for English. Refresh resets mock data. The installed app uses the existing Tauri adapter. Fonts and logos are local.
+- Run `npm run dev`, then `node scripts/screenshots.mjs` for the complete matrix and `node scripts/review.mjs` for contact sheets. The generated PNGs and files.txt are under screenshots/ and ignored by Git. Run `node scripts/smoke.mjs` for additional interaction checks.
+- No contract changes requested. Keep emitting status, test-progress, learn-progress and log events. Return all preset requirements, tips and unexclude values. The UI follows per-game requirements, so CS2 only asks for UDP per the catalog. Native diagnostic messages, logs and errors are displayed as supplied. Localize those in the backend if possible.
+- Tested in Chromium against the mock. Windows service installation, capture, tray/startup behavior and actual system file changes need native verification. The primary workflow uses saved strategies and service installation. There is no temporary manual-run control.

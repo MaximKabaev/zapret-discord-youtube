@@ -1,0 +1,25 @@
+[package]
+name = "zapret-core"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+description = "Platform logic for the Zapret desktop app: strategies, settings, lists, presets, service control, diagnostics, tests."
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
+sysinfo = { version = "0.32", default-features = false, features = ["system"] }
+
+[target.'cfg(not(windows))'.dependencies]
+ureq = { version = "2", default-features = false, features = ["tls", "json"] }
+
+[target.'cfg(windows)'.dependencies]
+ureq = { version = "2", default-features = false, features = ["native-tls", "json"] }
+native-tls = "0.2"
+winreg = "0.52"
+windows-sys = { version = "0.59", features = ["Win32_Foundation", "Win32_System_Services", "Win32_Security", "Win32_System_Threading", "Win32_UI_Shell"] }
+
+[dev-dependencies]
+tempfile = "3"

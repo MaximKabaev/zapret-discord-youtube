@@ -7,3 +7,13 @@
 
 .vscode/
 /build/
+# Zapret desktop app
+/app/node_modules
+/app/dist
+/app/screenshots
+/app/src-tauri/target
+/app/src-tauri/gen
+/app/core/target
+/lists/list-exclude-app.txt
+/utils/zapret-app.json
+/zapret.exe
