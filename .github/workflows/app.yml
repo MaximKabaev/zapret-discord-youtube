@@ -55,7 +55,7 @@ jobs:
           path: out/*.zip
 
   build-macos:
-    runs-on: macos-14
+    runs-on: macos-latest
     needs: core-tests
     steps:
       - uses: actions/checkout@v4
@@ -100,5 +100,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          if gh release view "$GITHUB_REF_NAME" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "Release $GITHUB_REF_NAME already exists, leaving it alone"; exit 0
+          fi
           cd dist && sha256sum * > SHA256SUMS.txt && cat SHA256SUMS.txt
           gh release create "$GITHUB_REF_NAME" * -R "$GITHUB_REPOSITORY" --draft --title "Zapret App ${GITHUB_REF_NAME#app-v}" --notes "Draft built by CI. Edit the notes, then publish."
