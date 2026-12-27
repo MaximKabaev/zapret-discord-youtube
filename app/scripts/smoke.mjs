@@ -72,7 +72,7 @@ try {
     /ALT 1[34]|FAKE TLS AUTO ALT 4/,
   );
   await nav("apps");
-  assert.equal(await p.locator(".preset").count(), 34);
+  assert.equal(await p.locator(".preset").count(), 36);
   const search = p.getByRole("searchbox");
   await search.fill("FBCDN.net");
   assert.equal(await p.locator(".preset").count(), 2);
@@ -83,9 +83,9 @@ try {
     /enable the game filter/,
   );
   await p.keyboard.press("Escape");
-  await search.fill("T.me");
-  await click('[aria-label="Telegram"]');
-  await p.getByText(/enable the full IP list/).waitFor();
+  await search.fill("Minecraft");
+  await click('[aria-label="Minecraft"]');
+  await p.getByText(/full IP list/).waitFor();
   await p.keyboard.press("Escape");
   await nav("diagnostics");
   await click(".panel .row button");

@@ -25,6 +25,8 @@ import {
   siSnapchat,
   siRoblox,
   siDota2,
+  siUbisoft,
+  siEa,
 } from "simple-icons";
 import type { Settings, Strategy } from "./api";
 export const pages = {
@@ -75,6 +77,8 @@ const logos: Record<string, typeof siGithub> = {
   snapchat: siSnapchat,
   roblox: siRoblox,
   dota2: siDota2,
+  ubisoft: siUbisoft,
+  ea: siEa,
 };
 const avatarColors: Record<string, string> = {
   linkedin: "#2685cc",

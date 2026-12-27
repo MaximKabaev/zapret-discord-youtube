@@ -90,11 +90,23 @@ impl Engine {
         if let Ok(rd) = std::fs::read_dir(self.res_dir.join("lists")) {
             for e in rd.flatten() {
                 let dst = self.root.join("lists").join(e.file_name());
-                if !dst.exists() {
+                if dst.exists() {
+                    continue;
+                }
+                if e.file_name() == "ipset-all.txt" {
+                    // Like the Windows release, the IP list starts as "none": the full list touches
+                    // big unblocked hosts (Google, Apple, Akamai). Kept as the backup "loaded" restores.
+                    let backup = settings::ipset_backup(&self.root);
+                    if !backup.exists() {
+                        let _ = std::fs::copy(e.path(), &backup);
+                    }
+                    let _ = util::write_text(&dst, &format!("{}\n", settings::IPSET_PLACEHOLDER));
+                } else {
                     let _ = std::fs::copy(e.path(), dst);
                 }
             }
         }
+        self.fix_ipset_default();
         let _ = std::fs::copy(self.res_dir.join("utils/targets.txt"), self.root.join("utils/targets.txt"));
         {
             let mut c = self.cfg.lock().unwrap();
@@ -113,6 +125,27 @@ impl Engine {
                     }
                     me.emit_status();
                 }
+            });
+        }
+    }
+
+    /// 1.1.0 started the IP list as "loaded". Once, switch it to "none" unless a preset needs it.
+    fn fix_ipset_default(self: &Arc<Self>) {
+        let loaded_by_old_default = {
+            let mut c = self.cfg.lock().unwrap();
+            if c.mac_ipset_checked {
+                return;
+            }
+            c.mac_ipset_checked = true;
+            let _ = settings::save_config(&self.root, &c);
+            let needed = self.presets_src.iter().any(|p| c.enabled_presets.contains(&p.id) && p.requires.ipset.is_some());
+            !needed && c.auto.prev_ipset.is_none() && settings::read_ipset_mode(&self.root) == IpsetMode::Loaded
+        };
+        if loaded_by_old_default {
+            let me = Arc::clone(self);
+            std::thread::spawn(move || match me.set_ipset_mode(IpsetMode::None) {
+                Ok(()) => me.log(LogLevel::Info, LogSource::App, "IP list switched to \"none\": the full list slowed down unblocked sites"),
+                Err(e) => me.log(LogLevel::Warn, LogSource::App, format!("Couldn't switch the IP list to \"none\": {e}")),
             });
         }
     }

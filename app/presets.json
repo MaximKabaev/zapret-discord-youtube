@@ -494,9 +494,7 @@
         "2001:b28:f23f::/48",
         "2a0a:f280::/32"
       ],
-      "requires": {
-        "ipset": "loaded"
-      },
+      "requires": {},
       "unexclude": [],
       "tips": [
         "The Telegram app connects by IP (no hostname), so the IP ranges are what matters for messaging; domains cover web, t.me links and media.",
@@ -642,6 +640,71 @@
       "tipsRu": [
         "FaceTime заблокирован в России в декабре 2025; медиа идёт напрямую или через ретрансляторы Apple по UDP, поэтому пресет может исправить только сигнализацию.",
         "apple.com и push-сервер Apple (push.apple.com) намеренно не включены."
+      ]
+    },
+    {
+      "id": "battlefield",
+      "name": "Battlefield",
+      "category": "game",
+      "icon": "ea",
+      "builtin": false,
+      "confidence": "best-effort",
+      "description": "Battlefield 6 and 2042: EA app and EA account sign-in, plus Game Filter for match traffic to EA's game servers.",
+      "descriptionRu": "Battlefield 6 и 2042: приложение EA и вход в аккаунт EA, а также игровой фильтр для подключений к игровым серверам EA во время матчей.",
+      "domains": [
+        "ea.com",
+        "origin.com",
+        "battlefield.com",
+        "dice.se"
+      ],
+      "ipRanges": [],
+      "requires": {
+        "gameFilter": "all",
+        "ipset": "loaded",
+        "udpAnyIp": true
+      },
+      "unexclude": [],
+      "tips": [
+        "zapret fixes blocked connections, not account limits: if EA restricts purchases or your region, the bypass won't change that.",
+        "Game UDP to any server can affect calls, torrents and UDP VPNs while on."
+      ],
+      "tipsRu": [
+        "zapret обходит блокировки соединений, но не ограничения аккаунта: если EA ограничивает покупки или регион, обход этого не изменит.",
+        "Обработка UDP для любых серверов может мешать звонкам, торрентам и VPN."
+      ]
+    },
+    {
+      "id": "rainbow6",
+      "name": "Rainbow Six Siege",
+      "category": "game",
+      "icon": "ubisoft",
+      "builtin": false,
+      "confidence": "best-effort",
+      "description": "Ubisoft Connect sign-in and services, BattlEye anti-cheat, plus Game Filter for match traffic to Ubisoft's cloud servers.",
+      "descriptionRu": "Вход и сервисы Ubisoft Connect, античит BattlEye, а также игровой фильтр для подключений к облачным серверам Ubisoft во время матчей.",
+      "domains": [
+        "ubisoft.com",
+        "ubi.com",
+        "ubisoftconnect.com",
+        "uplay.com",
+        "rainbow6.com",
+        "rainbowsix.com",
+        "battleye.com"
+      ],
+      "ipRanges": [],
+      "requires": {
+        "gameFilter": "all",
+        "ipset": "loaded",
+        "udpAnyIp": true
+      },
+      "unexclude": [],
+      "tips": [
+        "Stuck signing in to Ubisoft Connect: the domains are the fix. Lag or drops in matches: try another strategy or another fake for Game UDP in Settings.",
+        "Game UDP to any server can affect calls, torrents and UDP VPNs while on."
+      ],
+      "tipsRu": [
+        "Если вход в Ubisoft Connect зависает, дело в доменах. Если в матчах лаги или обрывы, попробуйте другую стратегию или другую имитацию игрового UDP в настройках.",
+        "Обработка UDP для любых серверов может мешать звонкам, торрентам и VPN."
       ]
     },
     {

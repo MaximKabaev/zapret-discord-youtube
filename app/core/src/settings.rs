@@ -170,6 +170,8 @@ pub struct AppConfig {
     /// Mac: whether the user wants the bypass on. The engine daemon always starts enabled at boot,
     /// so the app re-applies "off" when it launches.
     pub desired_on: Option<bool>,
+    /// Mac: the one-time switch of the IP list to "none" (1.1.0 started it as "loaded") has run.
+    pub mac_ipset_checked: bool,
 }
 
 pub fn config_path(root: &Path) -> PathBuf {
